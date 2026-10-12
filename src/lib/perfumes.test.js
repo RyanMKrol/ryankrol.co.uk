@@ -7,6 +7,8 @@ import {
   validateOwnership,
   validateFragranticaUrl,
   perfumeId,
+  splitSeasons,
+  hasTimeOfDay,
 } from './perfumes';
 
 describe('validatePerfumeRating', () => {
@@ -61,6 +63,34 @@ describe('validateSeasons', () => {
   test('rejects an invalid season entry or a non-array', () => {
     expect(validateSeasons(['Winter', 'NotASeason'])).toBe(false);
     expect(validateSeasons('Winter')).toBe(false);
+  });
+});
+
+describe('splitSeasons', () => {
+  test('separates seasons from day/night and puts each in canonical order', () => {
+    expect(splitSeasons(['Summer', 'Night', 'Autumn', 'Winter', 'Day', 'Spring'])).toEqual({
+      seasons: ['Winter', 'Spring', 'Summer', 'Autumn'],
+      timesOfDay: ['Day', 'Night'],
+    });
+  });
+
+  test('handles a missing or empty value', () => {
+    expect(splitSeasons(undefined)).toEqual({ seasons: [], timesOfDay: [] });
+    expect(splitSeasons([])).toEqual({ seasons: [], timesOfDay: [] });
+  });
+});
+
+describe('hasTimeOfDay', () => {
+  test('is true when Day, Night or both are present', () => {
+    expect(hasTimeOfDay(['Winter', 'Day'])).toBe(true);
+    expect(hasTimeOfDay(['Night'])).toBe(true);
+    expect(hasTimeOfDay(['Day', 'Night'])).toBe(true);
+  });
+
+  test('is false with only seasons, nothing, or a non-array', () => {
+    expect(hasTimeOfDay(['Winter', 'Summer'])).toBe(false);
+    expect(hasTimeOfDay([])).toBe(false);
+    expect(hasTimeOfDay(undefined)).toBe(false);
   });
 });
 

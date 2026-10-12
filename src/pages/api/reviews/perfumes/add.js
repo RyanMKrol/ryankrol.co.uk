@@ -7,6 +7,7 @@ import {
   validateLongevity,
   validateProjection,
   validateSeasons,
+  hasTimeOfDay,
   validateApplicationSpots,
   validateOwnership,
   validateFragranticaUrl,
@@ -62,6 +63,10 @@ export default async function handler(req, res) {
 
   if (seasons !== undefined && !validateSeasons(seasons)) {
     return res.status(400).json({ message: 'Seasons must be an array of valid season values' });
+  }
+
+  if (seasons !== undefined && !hasTimeOfDay(seasons)) {
+    return res.status(400).json({ message: 'Pick at least one of Day or Night' });
   }
 
   if (applicationSpots !== undefined && !validateApplicationSpots(applicationSpots)) {

@@ -4,6 +4,7 @@ import Markdown from '../Markdown';
 import Tooltip from '../Tooltip';
 import { formatReviewDate } from '../../lib/dateFormat';
 import { PROJECTION_LABELS } from '../PerfumeCharacteristics';
+import { splitSeasons } from '../../lib/perfumes';
 
 const LONGEVITY_MAX = 8;
 const PROJECTION_MAX = 4;
@@ -25,22 +26,34 @@ export function formatApplicationSpotLine({ spot, sprays }) {
 }
 
 export default function Variant6Hybrid({ item, onDesignerClick }) {
-  const hasSeasons = Array.isArray(item.seasons) && item.seasons.length > 0;
+  const { seasons, timesOfDay } = splitSeasons(item.seasons);
   const hasApplicationSpots =
     Array.isArray(item.applicationSpots) && item.applicationSpots.length > 0;
   const hasLongevity = typeof item.longevity === 'number';
   const hasProjection = typeof item.projection === 'number';
 
-  const bestForBlock = hasSeasons && (
+  // Seasons and Day/Night share one stored array; each gets its own row so they read separately.
+  const bestForBlock = (seasons.length > 0 || timesOfDay.length > 0) && (
     <div className="perfume-v4-best-for">
       <p className="perfume-v4-best-for-label">Best for</p>
-      <div className="perfume-v4-season-chips">
-        {item.seasons.map((season) => (
-          <span key={season} className="perfume-v4-season-chip">
-            {season}
-          </span>
-        ))}
-      </div>
+      {seasons.length > 0 && (
+        <div className="perfume-v4-season-chips">
+          {seasons.map((season) => (
+            <span key={season} className="perfume-v4-season-chip">
+              {season}
+            </span>
+          ))}
+        </div>
+      )}
+      {timesOfDay.length > 0 && (
+        <div className="perfume-v4-season-chips">
+          {timesOfDay.map((time) => (
+            <span key={time} className="perfume-v4-season-chip perfume-v4-time-chip">
+              {time === 'Day' ? '☀ ' : '☾ '}{time}
+            </span>
+          ))}
+        </div>
+      )}
     </div>
   );
 

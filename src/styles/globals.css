@@ -4256,6 +4256,17 @@ body::before {
   font-weight: 600;
 }
 
+.perfume-v4-season-chips + .perfume-v4-season-chips {
+  margin-top: 0.4rem;
+}
+
+/* Day/Night sit on their own row under the seasons, outlined so the two groups read apart. */
+.perfume-v4-time-chip {
+  background: transparent;
+  color: var(--accent-perfumes);
+  box-shadow: inset 0 0 0 1.5px var(--accent-perfumes);
+}
+
 .perfume-v4-scales {
   display: flex;
   flex-direction: column;

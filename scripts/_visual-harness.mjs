@@ -152,14 +152,14 @@ const mkPerfume = (title, designer, rating, ownership, date, over = {}) => ({
   id: `pf-${title.replace(/\W+/g, '-').toLowerCase()}`, title, designer, type: over.type || 'EDP',
   description: over.md ? MD : PLAIN, rating, fragranticaUrl: 'https://www.fragrantica.com/perfume/x.html',
   ownership, longevity: over.longevity ?? 6, projection: over.projection ?? 3,
-  seasons: over.seasons || ['Spring', 'Summer'],
+  seasons: over.seasons || ['Spring', 'Summer', 'Day'],
   applicationSpots: [{ spot: 'wrists', sprays: 2 }, { spot: 'neck', sprays: 1 }], date, editedDate: date,
 });
 const perfumes = [
   mkPerfume('Nuée Bleue', 'Armani', 8, 'Sample', '28-02-2026', { type: 'Parfum', md: true }),
   mkPerfume('Aventus', 'Creed', 9, 'Full bottle', '11-01-2026', { longevity: 8, projection: 4 }),
   mkPerfume('Bleu de Chanel', 'Chanel', 7, 'Full bottle', '19-06-2026'),
-  mkPerfume('Oud Wood', 'Tom Ford', 8, 'Travel size', '04-04-2026', { seasons: ['Autumn', 'Winter'] }),
+  mkPerfume('Oud Wood', 'Tom Ford', 8, 'Travel size', '04-04-2026', { seasons: ['Winter', 'Night', 'Autumn', 'Day'] }),
   mkPerfume('Layton', 'Parfums de Marly', 6, 'Sample', '22-09-2025'),
   mkPerfume('Sauvage', 'Dior', 5, 'Travel size', '30-11-2025'),
   mkPerfume('Baccarat Rouge 540', 'MFK', 9, 'Sample', '15-05-2026', { longevity: 7 }),
@@ -363,6 +363,7 @@ const bespokeFlows = [
   { name: 'perfumes-type-tooltip', path: '/reviews/perfumes', waitFor: ['.perfume-v6-card'], flow: 'Hover the type pill on the first perfume card; the "What it is" tooltip shows above it.', description: 'Perfume type pill tooltip visible on hover.', covers: ['src/components/perfumeVariants/Variant6Hybrid.js', 'src/components/Tooltip.js'], actions: async (page) => { await page.hover('.perfume-v6-card:first-child .tooltip-wrapper'); } },
   { name: 'perfumes-designer-filter', path: '/reviews/perfumes', waitFor: ['.perfume-v6-card'], flow: 'Click the designer name on a perfume card; the search box fills with that designer and the list narrows to their perfumes.', description: 'Perfumes filtered by clicking a designer name.', covers: ['src/pages/reviews/perfumes/index.js', 'src/components/perfumeVariants/Variant6Hybrid.js', 'src/components/SearchInput.js'], actions: async (page) => { await page.click('.perfume-v6-card:first-child button.perfume-v1-designer'); } },
   { name: 'perfumes-empty-state', path: '/reviews/perfumes', waitFor: ['.collection-review-header'], flow: 'Search for "zzznonexistent" to find no matching perfumes; the empty-state card displays.', description: 'Perfumes empty state when search matches zero items.', covers: ['src/pages/reviews/perfumes/index.js', 'src/styles/globals.css'], actions: async (page) => { await page.fill('.collection-search-input input', 'zzznonexistent'); await page.waitForSelector('.perfume-empty-state', { state: 'visible', timeout: 10000 }); } },
+  { name: 'perfumes-add-time-of-day-error', path: '/reviews/perfumes/add', waitFor: ['.collection-form-card'], flow: 'Tick a season but neither Day nor Night, then submit; the form refuses and shows the inline "Pick day, night, or both." error under the Day/Night row.', description: 'Perfume add form blocking submit until day or night is picked.', covers: ['src/pages/reviews/perfumes/add.js', 'src/components/PerfumeCharacteristics.js', 'src/lib/perfumes.js'], actions: async (page) => { await page.check('input[name="seasons"] >> nth=0'); await page.$eval('form', (f) => f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))); await page.waitForSelector('p.error-text[role="alert"]', { state: 'visible', timeout: 10000 }); await page.locator('p.error-text[role="alert"]').scrollIntoViewIfNeeded(); } },
   // Vinyl — list view, search, and sort-by-artist is the default (covers view is the baseline PAGES shot).
   { name: 'vinyl-list-view', path: '/vinyl', waitFor: ['.vinyl-letter-header'], flow: 'Click the "list" view pill; the cover grid becomes text rows.', description: 'Vinyl collection in list view.', covers: ['src/pages/vinyl/index.js', 'src/components/PillGroup.js'], actions: async (page) => { await page.click('.collection-pill:text-is("list")'); await page.waitForSelector('.vinyl-list-row', { state: 'visible', timeout: 10000 }); } },
   { name: 'vinyl-search', path: '/vinyl', waitFor: ['.vinyl-letter-header'], flow: 'Search vinyl for "daft"; list narrows to Daft Punk records.', description: 'Vinyl filtered by search to "daft".', covers: ['src/pages/vinyl/index.js', 'src/components/SearchInput.js'], actions: async (page) => { await page.fill('.collection-search-input input', 'daft'); } },

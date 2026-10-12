@@ -294,6 +294,10 @@ values shown above.
 #### PerfumeRatings Table
 Perfume reviews. Validation for the fields below lives in `src/lib/perfumes.js`.
 
+`seasons` stores the four seasons and Day/Night together in one array. The add/edit forms and
+the review card show Day/Night as a separate row, and the add/update routes reject a `seasons`
+array that has neither Day nor Night.
+
 **Primary Key:** `id` (String, random UUID)
 
 **Schema:**
@@ -308,7 +312,7 @@ Perfume reviews. Validation for the fields below lives in `src/lib/perfumes.js`.
   ownership: "Full bottle",  // 'Sample' | 'Travel size' | 'Full bottle'
   longevity: 6,                      // Integer 0–8
   projection: 3,                     // Integer 1–4
-  seasons: ["Autumn", "Night"],      // Subset of Winter/Spring/Summer/Autumn/Day/Night
+  seasons: ["Autumn", "Night"],      // Subset of Winter/Spring/Summer/Autumn/Day/Night; must include Day, Night or both
   applicationSpots: [                // { spot, sprays }, spot from a fixed list
     { spot: "Wrists", sprays: 2 },
     { spot: "Clothes", sprays: 1 }

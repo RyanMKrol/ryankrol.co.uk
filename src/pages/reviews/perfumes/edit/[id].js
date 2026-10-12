@@ -4,6 +4,7 @@ import PipMeter from '../../../../components/PipMeter';
 import { LongevitySlider, ProjectionSlider, SeasonsCheckboxes, ApplicationSpotsSprayer, OwnershipPicker } from '../../../../components/PerfumeCharacteristics';
 import MarkdownEditor from '../../../../components/MarkdownEditor';
 import Markdown from '../../../../components/Markdown';
+import { hasTimeOfDay } from '../../../../lib/perfumes';
 
 const PERFUME_TYPES = ['EDP', 'EDT', 'Parfum'];
 
@@ -31,6 +32,7 @@ export default function EditPerfumeReview() {
   const [deleting, setDeleting] = useState(false);
   const [message, setMessage] = useState('');
   const [messageType, setMessageType] = useState('');
+  const [timeOfDayError, setTimeOfDayError] = useState(false);
   const [hoveredRating, setHoveredRating] = useState(0);
 
   useEffect(() => {
@@ -120,6 +122,14 @@ export default function EditPerfumeReview() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (!hasTimeOfDay(formData.seasons)) {
+      setTimeOfDayError(true);
+      setMessage('Pick day, night, or both before saving.');
+      setMessageType('error');
+      return;
+    }
+
     setSaving(true);
     setMessage('');
 
@@ -320,7 +330,11 @@ export default function EditPerfumeReview() {
 
           <ProjectionSlider value={formData.projection} onChange={handleProjectionChange} />
 
-          <SeasonsCheckboxes value={formData.seasons} onChange={handleSeasonsChange} />
+          <SeasonsCheckboxes
+            value={formData.seasons}
+            onChange={handleSeasonsChange}
+            showTimeOfDayError={timeOfDayError && !hasTimeOfDay(formData.seasons)}
+          />
 
           <div className="collection-form-group">
             <label className="collection-form-label" htmlFor="password">Password</label>

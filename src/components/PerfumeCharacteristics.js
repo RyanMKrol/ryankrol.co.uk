@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import PillGroup from './PillGroup';
+import { SEASONS, TIMES_OF_DAY } from '../lib/perfumes';
 
 export const OWNERSHIP_OPTIONS = [
   { value: 'Sample', label: 'Sample' },
@@ -15,8 +16,6 @@ export function OwnershipPicker({ value, onChange }) {
     </div>
   );
 }
-
-const SEASONS = ['Winter', 'Spring', 'Summer', 'Autumn', 'Day', 'Night'];
 
 const APPLICATION_SPOTS = ['Wrists', 'Elbows', 'Clavicles', 'Beard', 'Back of neck', 'Behind ears', 'Clothes'];
 
@@ -148,30 +147,47 @@ export function ApplicationSpotsSprayer({ value, onChange }) {
   );
 }
 
-export function SeasonsCheckboxes({ value, onChange }) {
-  const toggleSeason = (season) => {
-    const next = value.includes(season)
-      ? value.filter((s) => s !== season)
-      : [...value, season];
+function CheckboxRow({ options, value, onToggle }) {
+  return (
+    <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
+      {options.map((option) => (
+        <label className="form-label" key={option}>
+          <input
+            type="checkbox"
+            name="seasons"
+            checked={value.includes(option)}
+            onChange={() => onToggle(option)}
+          />
+          {' '}{option}
+        </label>
+      ))}
+    </div>
+  );
+}
+
+// Seasons and Day/Night share one stored array but render as two separate rows, so the
+// day/night choice doesn't get lost among the seasons.
+export function SeasonsCheckboxes({ value, onChange, showTimeOfDayError = false }) {
+  const toggle = (entry) => {
+    const next = value.includes(entry)
+      ? value.filter((s) => s !== entry)
+      : [...value, entry];
     onChange(next);
   };
 
   return (
-    <div className="form-group">
-      <span className="form-label">Seasons</span>
-      <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
-        {SEASONS.map((season) => (
-          <label className="form-label" key={season}>
-            <input
-              type="checkbox"
-              name="seasons"
-              checked={value.includes(season)}
-              onChange={() => toggleSeason(season)}
-            />
-            {' '}{season}
-          </label>
-        ))}
+    <>
+      <div className="form-group">
+        <span className="form-label">Seasons</span>
+        <CheckboxRow options={SEASONS} value={value} onToggle={toggle} />
       </div>
-    </div>
+      <div className="form-group">
+        <span className="form-label">Day or night (pick at least one)</span>
+        <CheckboxRow options={TIMES_OF_DAY} value={value} onToggle={toggle} />
+        {showTimeOfDayError && (
+          <p className="error-text" role="alert">Pick day, night, or both.</p>
+        )}
+      </div>
+    </>
   );
 }

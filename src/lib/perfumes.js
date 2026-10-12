@@ -2,7 +2,11 @@ function validatePerfumeRating(value) {
   return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 10;
 }
 
-const VALID_SEASONS = ['Winter', 'Spring', 'Summer', 'Autumn', 'Day', 'Night'];
+// Day/Night are stored in the same `seasons` array as the four seasons (other things read that
+// array as-is), but they're a separate choice in the form and on the card.
+const SEASONS = ['Winter', 'Spring', 'Summer', 'Autumn'];
+const TIMES_OF_DAY = ['Day', 'Night'];
+const VALID_SEASONS = [...SEASONS, ...TIMES_OF_DAY];
 
 function validateLongevity(value) {
   return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 8;
@@ -14,6 +18,20 @@ function validateProjection(value) {
 
 function validateSeasons(value) {
   return Array.isArray(value) && value.every((season) => VALID_SEASONS.includes(season));
+}
+
+// Splits a stored `seasons` array into its two halves, each in canonical order.
+function splitSeasons(value) {
+  const stored = Array.isArray(value) ? value : [];
+  return {
+    seasons: SEASONS.filter((season) => stored.includes(season)),
+    timesOfDay: TIMES_OF_DAY.filter((time) => stored.includes(time)),
+  };
+}
+
+// Every perfume must say whether it suits day, night, or both.
+function hasTimeOfDay(value) {
+  return Array.isArray(value) && value.some((entry) => TIMES_OF_DAY.includes(entry));
 }
 
 const VALID_APPLICATION_SPOTS = [
@@ -75,6 +93,10 @@ function perfumeId({ title, designer, type }) {
 }
 
 export {
+  SEASONS,
+  TIMES_OF_DAY,
+  splitSeasons,
+  hasTimeOfDay,
   validatePerfumeRating,
   validateLongevity,
   validateProjection,

@@ -34,7 +34,7 @@ function perfumeBody(overrides = {}) {
     considerFullBottle: false,
     longevity: 6,
     projection: 3,
-    seasons: ['Autumn', 'Winter'],
+    seasons: ['Autumn', 'Winter', 'Night'],
     applicationSpots: [{ spot: 'Wrists', sprays: 2 }],
     fragranticaUrl: 'https://www.fragrantica.com/perfume/Creed/Aventus-729.html',
     password,
@@ -81,5 +81,19 @@ describe('perfumes update API', () => {
     const putCall = docClient.send.mock.calls.find(([cmd]) => cmd.input?.Item);
     expect(putCall[0].input.Item.date).toBe(todayDDMMYYYY());
     expect(putCall[0].input.Item.editedDate).toBe(todayDDMMYYYY());
+  });
+
+  it('rejects seasons with neither Day nor Night', async () => {
+    const req = {
+      method: 'POST',
+      body: perfumeBody({ seasons: ['Autumn', 'Winter'] })
+    };
+    const res = mockRes();
+
+    await handler(req, res);
+
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(res.json).toHaveBeenCalledWith({ message: 'Pick at least one of Day or Night' });
+    expect(docClient.send).not.toHaveBeenCalled();
   });
 });
