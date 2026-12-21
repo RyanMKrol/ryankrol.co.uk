@@ -60,8 +60,6 @@ The site will be available at `http://localhost:3000` (or next available port).
 |---|---|
 | `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` | DynamoDB access (region: `us-east-2`) |
 | `RYANKROL_SITE_KEY` | Password gate for all write API routes |
-| `LAST_FM_API_KEY` | Last.fm API key |
-| `LAST_FM_USERNAME` | Last.fm username |
 | `HEVY_API_KEY` | Hevy workout API key |
 | `GITHUB_TOKEN` | GitHub personal access token (repo listing) |
 | `TMDB_API_TOKEN` | TMDB v4 Read Access Token (JWT Bearer token) — used server-side only for the `/api/tmdb/search` proxy; never exposed to the client |
@@ -110,7 +108,7 @@ Unit tests run on **Jest** (via `next/jest`) and are co-located next to source a
 `*.test.js`. The suite covers the pure logic in `src/lib` (`workoutMetrics`, `apiCache`, …), the
 review add/edit forms (`src/__tests__/pages/reviews/**`), and **React Testing Library component /
 integration tests** for the interactive UI — `SortButtons`, `Pagination`, `StarRating`, `PillGroup`,
-`Header` (nav), `NowPlaying`, and the projects tag-filter page. New logic should ship with tests.
+`Header` (nav), and the projects tag-filter page. New logic should ship with tests.
 
 **Visual check (local-only):** `node scripts/visual-check.mjs` renders every page **and every
 interaction flow** (sort / filter / search / toggle — ~65 captures) in headless Chromium against
@@ -186,7 +184,7 @@ create and never regenerated.
 ```
 
 #### AlbumRatingsV3 Table
-Album reviews with optional Last.fm enrichment.
+Album reviews. The title, artist and optional cover image URL are typed by hand.
 
 **Primary Key:** `id` (String, random UUID, assigned once, never regenerated)
 
@@ -199,8 +197,8 @@ Album reviews with optional Last.fm enrichment.
   rating: 4,                         // 0–5
   highlights: "...",                 // Review text
   date: "15-01-2024",                // DD-MM-YYYY
-  thumbnail: "https://...",          // Last.fm cover URL ('' if not supplied)
-  lastfm: {                          // Optional — omitted if no search was done
+  thumbnail: "https://...",          // Cover image URL ('' if not supplied)
+  lastfm: {                          // Legacy: only on older rows, no longer written
     mbid: "...",
     url: "https://www.last.fm/...",
     listeners: "1234567",
@@ -215,7 +213,7 @@ Album reviews with optional Last.fm enrichment.
 ```
 
 #### VinylCollectionV2 Table
-Vinyl records with optional Last.fm enrichment. Keyed by a generated `id` (not `title`+`artist`),
+Vinyl records. The title, artist and optional cover image URL are typed by hand. Keyed by a generated `id` (not `title`+`artist`),
 matching the id-keyed pattern used by the review tables. `id` is a random UUID assigned once on
 create and never regenerated. The old title+artist-keyed `VinylCollection` is left at rest,
 unused, for rollback.
@@ -228,8 +226,8 @@ unused, for rollback.
   id: "b3f1c2...",                   // Partition key — random UUID
   title: "OK Computer",
   artist: "Radiohead",
-  thumbnail: "https://...",          // Last.fm cover URL ('' if not supplied)
-  lastfm: {                          // Optional — omitted if no search was done
+  thumbnail: "https://...",          // Cover image URL ('' if not supplied)
+  lastfm: {                          // Legacy: only on older rows, no longer written
     mbid: "...",
     url: "https://www.last.fm/...",
     listeners: "1234567",

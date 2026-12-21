@@ -26,6 +26,11 @@ gradient tiles are **placeholders** — real cover art drops into those same slo
 covers, 188/190, already exist in the DB; movie/book/album art needs backfilling from
 TMDB / Google Books / Last.fm as the old report noted).
 
+**Since removed (December 2026):** the Listening screen (`2d` / `4e`), its nav pill and the
+now-playing chip. They relied on the Last.fm API, which the site no longer uses. Album and vinyl
+covers now come from an image URL typed into the form. The descriptions below are the original
+spec, kept for reference.
+
 ## Renders index
 Desktop (1400px design width, shown scaled):
 - `renders/1a.png` — **Home** (this is the chosen homepage concept)

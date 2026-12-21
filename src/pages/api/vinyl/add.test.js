@@ -26,54 +26,43 @@ beforeEach(() => {
 });
 
 describe('vinyl add API', () => {
-  it('rejects a request missing lastfm even when other required fields are present', async () => {
-    const req = {
-      method: 'POST',
-      body: {
-        title: 'OK Computer',
-        artist: 'Radiohead',
-        password
-      }
-    };
+  const body = {
+    title: 'OK Computer',
+    artist: 'Radiohead',
+    password
+  };
+
+  const savedItem = () => docClient.send.mock.calls[0][0].input.Item;
+
+  it('saves hand-typed details with a blank cover when no URL is given', async () => {
     const res = mockRes();
 
-    await handler(req, res);
-
-    expect(res.status).toHaveBeenCalledWith(400);
-    expect(docClient.send).not.toHaveBeenCalled();
-  });
-
-  it('succeeds when lastfm is present alongside the other required fields', async () => {
-    const req = {
-      method: 'POST',
-      body: {
-        title: 'OK Computer',
-        artist: 'Radiohead',
-        password,
-        lastfm: {
-          mbid: 'abc-123',
-          url: 'https://last.fm/music/Radiohead/OK+Computer',
-          listeners: '1000000',
-          playcount: '5000000',
-          tags: ['alternative'],
-          trackCount: 12,
-          summary: 'Landmark album',
-          releaseDate: '1997-05-21',
-          images: { extralarge: 'https://last.fm/cover.jpg', large: 'https://last.fm/cover-large.jpg' }
-        }
-      }
-    };
-    const res = mockRes();
-
-    await handler(req, res);
+    await handler({ method: 'POST', body }, res);
 
     expect(res.status).toHaveBeenCalledWith(201);
-    const putCall = docClient.send.mock.calls.find(([cmd]) => cmd.input?.Item);
-    expect(putCall[0].input.Item).toMatchObject({ lastfm: { mbid: 'abc-123' } });
-    expect(putCall[0].input.Item.thumbnail).toBe('https://last.fm/cover.jpg');
-    expect(putCall[0].input.Item.id).toMatch(
+    expect(savedItem()).toMatchObject({ title: 'OK Computer', artist: 'Radiohead', thumbnail: '' });
+    expect(savedItem()).not.toHaveProperty('lastfm');
+    expect(savedItem().id).toMatch(
       /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
     );
     expect(clearApiCache).toHaveBeenCalledWith('api-vinyl-collection');
+  });
+
+  it('saves the cover image URL as the thumbnail', async () => {
+    const res = mockRes();
+
+    await handler({ method: 'POST', body: { ...body, thumbnail: ' https://example.com/cover.jpg ' } }, res);
+
+    expect(res.status).toHaveBeenCalledWith(201);
+    expect(savedItem().thumbnail).toBe('https://example.com/cover.jpg');
+  });
+
+  it('rejects a request with no artist', async () => {
+    const res = mockRes();
+
+    await handler({ method: 'POST', body: { ...body, artist: '' } }, res);
+
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(docClient.send).not.toHaveBeenCalled();
   });
 });

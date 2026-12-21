@@ -54,7 +54,6 @@ This repo is **public** (`github.com/RyanMKrol/ryankrol.co.uk`). Hard rules:
 | Var | Purpose |
 |---|---|
 | `RYANKROL_SITE_KEY` | Write-gate password for all mutation routes |
-| `LAST_FM_API_KEY` / `LAST_FM_USERNAME` | Last.fm API |
 | `HEVY_API_KEY` | Hevy workout API |
 | `GITHUB_TOKEN` | GitHub repo listing |
 | `TMDB_API_TOKEN` | TMDB v4 Read Access Token (JWT). Used **server-side only** in `/api/tmdb/search` — `Authorization: Bearer` header, never a query param, never sent to the client |
@@ -65,7 +64,7 @@ Before any commit: `git status` and confirm no `.env*`, no credentials are stage
 
 ## What this project is
 
-A personal website with six content areas, all served from the Next.js **pages router**:
+A personal website with five content areas, all served from the Next.js **pages router**:
 
 - **Reviews** — `movies`, `tv`, `books`, `albums`, `perfumes`: rated with written thoughts,
   stored in DynamoDB. Each type has a public list view + a password-gated add/edit/delete flow.
@@ -76,7 +75,6 @@ A personal website with six content areas, all served from the Next.js **pages r
 - **Workouts / exercises** — workout history + per-exercise progress charts, sourced from the
   **Hevy API** and mirrored into DynamoDB (`Workouts` + `Exercises` tables) with computed
   metrics (volume, estimated 1RM, etc.).
-- **Listening** — Last.fm top albums (3-month) + a live "now playing" widget.
 - **Projects** — GitHub repos for the owner, fetched live.
 
 The default look is the **"Collection" design system** — a light, cream/paper aesthetic
@@ -128,11 +126,10 @@ src/lib (the data layer)
 | `public/favicon.svg` | Site favicon — SVG circle-and-"r" mark matching the nav wordmark's `.wordmark-avatar` |
 | `src/pages/_app.js` | Wraps every page in `MatrixLayout`; `useKonamiCode()` toggles matrix mode |
 | `src/pages/_document.js` | HTML scaffold; references `/favicon.svg`; loads Google font; boots matrix class from `sessionStorage` pre-paint |
-| `src/pages/index.js` | Home: tagline, `NowPlaying` widget, the gold **Top of mind** panel (`TopOfMind` component — the `/tom` blurb, collapsed to a fixed 3-line clamp with a 'See more' toggle; while loading it shows `TopOfMindSkeleton` at the exact same clamp height so there's no layout shift, and renders nothing if the note is absent/expired), 'the collection wall' (a random 18-item mosaic sampled fresh from movies/tv/books/albums/vinyl on each page load, each tile linking to its content type's list page), a 'Hot takes' preview panel in the rail column showing the 3 most recent hot takes with a link to the full `/hot-takes` list, link grid to all sections |
-| `src/pages/listening/index.js` | Last.fm top-50 albums (3-month) with playcount bars |
+| `src/pages/index.js` | Home: tagline, the gold **Top of mind** panel (`TopOfMind` component — the `/tom` blurb, collapsed to a fixed 3-line clamp with a 'See more' toggle; while loading it shows `TopOfMindSkeleton` at the exact same clamp height so there's no layout shift, and renders nothing if the note is absent/expired), 'the collection wall' (a random 18-item mosaic sampled fresh from movies/tv/books/albums/vinyl on each page load, each tile linking to its content type's list page), a 'Hot takes' preview panel in the rail column showing the 3 most recent hot takes with a link to the full `/hot-takes` list, link grid to all sections |
 | `src/pages/projects/index.js` | GitHub repo cards (stars/forks/last-push/topics), with client-side search (name + description) and multi-select OR tag filtering over the already-fetched repo list; the tag-filter pill row is frequency-ranked (most-tagged topic first) and capped at 12 by default with a `+N more`/`show less` toggle, keeping any currently-selected tag visible even while collapsed |
 | `src/pages/vinyl/{index,add}.js` | Vinyl list (grouped by artist surname) + gated add form |
-| `src/pages/vinyl/edit.js`, `src/pages/vinyl/edit/[id].js` | Vinyl edit flow (list of records → per-record re-search form, mirroring the reviews edit recipe): re-runs a Last.fm search via `LastfmAlbumSearch` to fix broken/missing cover art and title/artist, tolerates 'no match found' (record can be left unchanged), and saves via `POST /api/vinyl/update`. No delete path — edit/re-search only |
+| `src/pages/vinyl/edit.js`, `src/pages/vinyl/edit/[id].js` | Vinyl edit flow (list of records, then a per-record form): title, artist and an optional cover image URL, saved via `POST /api/vinyl/update`. No delete path |
 | `src/pages/hot-takes/{index,add}.js` | Full newest-first bulleted list of hot takes (no cover art/rating) + gated add form |
 | `src/pages/reviews/<type>/index.js` | Public list view for a review type (sort by date/title/score) |
 | `src/pages/reviews/<type>/add.js` | Gated add form → POST add API |
@@ -146,18 +143,14 @@ src/lib (the data layer)
 | `src/pages/tom.js` | Password-gated Markdown editor for the home-page 'Top of mind' blurb — served at `/tom`, backed by `/api/top-of-mind` (read) + `/api/top-of-mind/update` (gated write) |
 | `src/pages/api/reviews/<type>/{index,add,update,delete}.js` | CRUD for each review type |
 | `src/pages/api/vinyl/{index,add}.js` | Vinyl read + gated add |
-| `src/pages/api/vinyl/update.js` | Gated vinyl edit — persists new `title`/`artist` and, when a fresh Last.fm match is confirmed, `thumbnail` (via `pickLargestFromImageMap`) + full `lastfm` object, by `id` (`UpdateCommand`); clears `api-vinyl-collection` (matching the read route's `generateCacheKey('vinyl-collection')` key, NOT `api-vinyl`) |
+| `src/pages/api/vinyl/update.js` | Gated vinyl edit: updates `title`, `artist` and (when sent) `thumbnail` by `id` (`UpdateCommand`), and leaves any stored `lastfm` object alone; clears `api-vinyl-collection` (matching the read route's `generateCacheKey('vinyl-collection')` key, NOT `api-vinyl`) |
 | `src/pages/api/hot-takes/{index,add}.js` | Hot takes read (sorted newest first) + gated add; validation via `src/lib/hotTakes.js` |
 | `src/pages/api/workouts.js`, `workouts/[id].js`, `workouts/[id]/exercises.js`, `workouts/stats.js`, `workouts/backfill.js` | Workout reads + Hevy backfill trigger |
 | `src/pages/api/exercises/[workoutId].js`, `exercises/history/[exerciseName].js` | Exercise reads |
 | `src/pages/api/github/repos.js` | GitHub repos proxy; rate-limited 20 req/60s per IP via `src/lib/rateLimit.js` |
-| `src/pages/api/lastfm/{now-playing,top-albums}.js` | Last.fm proxies; rate-limited 20 req/60s per IP via `src/lib/rateLimit.js` |
-| `src/pages/api/lastfm/album-search.js` | Last.fm `album.search` proxy (`?query=`); returns `{ results: [mapAlbumSearchResult, ...] }`; rate-limited 20 req/60s per IP via `src/lib/rateLimit.js` |
-| `src/pages/api/lastfm/album-info.js` | Last.fm `album.getInfo` proxy (`?artist=&album=` or `?mbid=`); returns `{ info: mapAlbumInfo }`; rate-limited 20 req/60s per IP via `src/lib/rateLimit.js` |
 | `src/pages/api/dev/cache-bust.js` | Cache stats (GET) / flush-all (POST), gated off localhost |
 | `src/pages/api/tmdb/search.js` | TMDB search proxy (`?query=&type=movie\|tv`); authenticates with `TMDB_API_TOKEN` server-side; rate-limited 20 req/60s per IP via `src/lib/rateLimit.js` |
 | `src/pages/api/books/search.js` | Hardcover GraphQL search proxy (`?title=` required, `?author=` optional); authenticates with `HARDCOVER_API_TOKEN` server-side via `Authorization: Bearer` header; rate-limited 20 req/60s per IP via `src/lib/rateLimit.js` |
-| `src/lib/lastfm.js` | `mapAlbumSearchResult(raw)` + `mapAlbumInfo(raw)` — pure normalisers for Last.fm album search/info responses |
 | `src/lib/hardcover.js` | `mapHardcoverResult(hit)` normaliser — maps Hardcover search hit.document to the common book-result shape with `source:'hardcover'`, coverUrl from image.url, ISBNs, year from release_year, genres as subjects, pages as pageCount |
 | `src/lib/dynamo.js` | `docClient`, `paginatedScan`, `scanTable` (region hardcoded `us-east-2`) |
 | `src/lib/dateFormat.js` | `formatEnglishDate(date)` / `formatReviewDate(dateString)` — shared English-language date formatting (e.g. '17 May 2026'), for use by `ReviewCard.js` and the workouts list page (not wired in yet) |
@@ -180,8 +173,8 @@ src/lib (the data layer)
 | `scripts/skeleton-shift-check.mjs` | Home-page layout-shift regression check: loads `/` once per viewport width (390 to 1710) with every `/api/*` fixture delayed, measures each section landmark's document-relative top in the skeleton state, lets the data land, re-measures in the same page session, and fails if anything moved >0.5px. It also fails if the page is ever wider than the viewport in either state (on a phone that makes the browser zoom the whole page out). Also writes skeleton/loaded screenshots + a red-overlay pixel diff per width to `scripts/visual-out/shift/`. Run it (`node scripts/skeleton-shift-check.mjs`) whenever touching the home skeletons, home-page CSS, or anything in the load-time reveal; the zero-shift result is a P0 |
 | `scripts/visual-check.mjs` + `scripts/_visual-harness.mjs` | Hermetic Playwright visual check: `next start` with every `/api/*` served from synthetic fixtures + external images placeholdered, screenshots every `PAGES` route AND every `FLOWS` interaction (sort/filter/search/toggle — ~65 captures) to gitignored `scripts/visual-out/`, and writes `manifest.json` (`name`/`description`/`flow`/`covers`) so an auditor can match a task's scope to the relevant shots. Each `PAGES` `waitFor` is a presence gate. `_visual-harness.mjs` owns `PAGES`/`FLOWS`/fixtures — a **living artifact**, keep current (incl. a new `FLOWS` entry per new interactive state). Wired as the harness `VISUAL_VERIFY_HOOK` (auto-fires on `page`/`style`/`ui` tasks); `VISUAL_CHECK_ONLY=<name>` filters locally. Local/loop-only, **not** in CI. See the "Visual verification" note in `.harness/custom/CLAUDE.md` |
 
-**Components:** `Header` (top nav across all sections + `NowPlaying`), `Footer` (social links),
-`NowPlaying` (Last.fm poll every 60s), `MarqueeText`, `ReviewCard` (variant system —
+**Components:** `Header` (top nav across all sections), `Footer` (social links),
+`ReviewCard` (variant system —
 `spine-cover`/`square-cover`/`poster-banner` — picked per review type via a `styleVariant` prop;
 perfumes render `perfumeVariants/Variant6Hybrid` directly instead of going through `ReviewCard`),
 `Pill` / `PillGroup` (tag/filter chips), `SearchInput`, `Badge` (small
@@ -190,8 +183,9 @@ mode), `PipMeter` (discrete-step meter, used for perfume longevity/projection), 
 (square artwork tile), `StatBlock` (labelled stat callout), `Pagination` (page controls backed by
 `src/lib/pagination.js`), `SortButtons`, `DateRangeFilter`, `MetadataBackfillModal`,
 `PerfumeCharacteristics`, `ExerciseProgressCharts` / `CardioProgressCharts` /
-`ProgrammeOverviewCharts` (chart.js), `TmdbSearch` / `BookSearch` / `LastfmAlbumSearch` (search
-widgets, see the cooldown convention below), `Tooltip` (small hover/focus-shown label bubble;
+`ProgrammeOverviewCharts` (chart.js), `TmdbSearch` / `BookSearch` (search
+widgets, see the cooldown convention below), `CoverImageField` (optional cover image URL input +
+preview on the album and vinyl forms, saved as `thumbnail`), `Tooltip` (small hover/focus-shown label bubble;
 CSS-only, generalizes the home-sparkline tooltip idiom), `TopOfMind` (home 'Top of mind' panel —
 fixed 3-line clamp + 'See more' toggle, sized to match `TopOfMindSkeleton`), `HomeSkeleton`
 (the per-section home loading placeholders: structural skeletons that render the real content's
@@ -210,8 +204,8 @@ Full workout/exercise schemas are in `README.md`; summary:
 | `MovieRatingsV4` | `id` (random UUID, assigned once, never regenerated) | `{ id, title, rating(0–5), review_text, date 'DD-MM-YYYY', tmdbId?, mediaType?, posterPath?, tmdbOverview?, tmdbDate? }` — replaces the old title-keyed `MovieRatingsV3` (left at rest, unused, for rollback) |
 | `TelevisionRatingsV4` | `id` (random UUID, assigned once, never regenerated) | same shape as movies — replaces the old title-keyed `TelevisionRatingsV3` (left at rest, unused, for rollback) |
 | `BookRatingsV4` | `id` (random UUID, assigned once, never regenerated) | `{ id, title, author, rating(0–5), review_text, date 'DD-MM-YYYY' }` plus optional search fields: `source` (`'googlebooks'` or `'hardcover'`), `coverUrl` (provider cover URL), `volumeId` (provider ID), `bookAuthors`, `firstPublishedYear`, `isbn`, `subjects`, `pageCount`, `publisher`, `editedDate` (`'DD-MM-YYYY'`, set on every edit). When `source='hardcover'`, also: `hardcoverSynopsis`, `hardcoverSlug`, `hardcoverRating`, `seriesName`, `seriesPosition` — fetched from Hardcover GraphQL API at confirmation time, each omitted if absent upstream. Replaces the old title+author-keyed `BookRatingsV3` (left at rest, unused, for rollback). Historical rows may still carry a legacy `olid`/`coverId`/`source:'openlibrary'` from before the Open Library search path was removed (T077) and migrated (T079/T080) — new reviews never write them |
-| `AlbumRatingsV3` | `id` (random UUID, assigned once, never regenerated) | `{ id, title, artist, rating, highlights, date, thumbnail (Last.fm cover URL or ''), lastfm? { mbid, url, listeners, playcount, tags, trackCount, summary, releaseDate, images } }` — replaces the old title+artist-keyed `AlbumRatingsV2` (left at rest, unused, for rollback) |
-| `VinylCollectionV2` | `id` (random UUID, assigned once, never regenerated) | `{ id, title, artist, thumbnail (Last.fm cover URL or ''), lastfm? { mbid, url, listeners, playcount, tags, trackCount, summary, releaseDate, images } }` — replaces the old title+artist-keyed `VinylCollection` (left at rest, unused, for rollback) |
+| `AlbumRatingsV3` | `id` (random UUID, assigned once, never regenerated) | `{ id, title, artist, rating, highlights, date, thumbnail (cover URL or ''), lastfm? { mbid, url, listeners, playcount, tags, trackCount, summary, releaseDate, images } }`. `lastfm` is legacy: older rows keep it, nothing writes it any more. Replaces the old title+artist-keyed `AlbumRatingsV2` (left at rest, unused, for rollback) |
+| `VinylCollectionV2` | `id` (random UUID, assigned once, never regenerated) | `{ id, title, artist, thumbnail (cover URL or ''), lastfm? { mbid, url, listeners, playcount, tags, trackCount, summary, releaseDate, images } }`. `lastfm` is legacy: older rows keep it, nothing writes it any more. Replaces the old title+artist-keyed `VinylCollection` (left at rest, unused, for rollback) |
 | `PerfumeRatings` | `id` (random UUID) | `{ id, title, designer, type, description, rating(0–10), ownership?, longevity(0–8), projection(1–4), seasons[], applicationSpots[{spot,sprays}], fragranticaUrl, date, editedDate }`. `seasons[]` holds both the four seasons and `Day`/`Night` in one array (left that way on purpose, other things read it). The form and the card show Day/Night as their own row, and add/update reject a `seasons` array with neither Day nor Night (older rows without one still display fine) |
 | `HotTakes` | `id` (random UUID) | `{ id, text, date 'DD-MM-YYYY' }` — freeform short takes, not tied to any review |
 | `Workouts` | `id` | GSI `start_time-index`; computed metrics (volume, type, duration) |
@@ -297,8 +291,8 @@ The reviews are an almost mechanical pattern. To add a new type (e.g. `perfumes`
   flex item with the default `min-width: auto`), the unwrapped text sets the column's minimum width and
   pushes the page wider than a phone screen. Home grids use `minmax(0, 1fr)` and the flex children
   get `min-width: 0` so the ellipsis can kick in. The same script fails on any horizontal overflow.
-- **Search-trigger buttons enforce a 2s client-side cooldown.** `TmdbSearch.js`, `BookSearch.js`,
-  and `LastfmAlbumSearch.js` each set a `cooldown` state true on click and clear it after 2s via
+- **Search-trigger buttons enforce a 2s client-side cooldown.** `TmdbSearch.js` and `BookSearch.js`
+  each set a `cooldown` state true on click and clear it after 2s via
   `setTimeout`, factored into the button's `disabled` alongside `searching` — this is on top of,
   not instead of, the backend per-route rate limit (`src/lib/rateLimit.js`); keep both layers when
   touching these components.

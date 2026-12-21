@@ -1,7 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
 import Head from 'next/head'
 import Link from 'next/link'
-import NowPlaying from '../components/NowPlaying'
 import StatBlock from '../components/StatBlock'
 import CoverTile, { assignGradients } from '../components/CoverTile'
 import TopOfMind from '../components/TopOfMind'
@@ -164,9 +163,6 @@ export default function Home() {
               <p>{totalRated} things rated</p>
               <p>updated today</p>
             </div>
-          </div>
-          <div className="home-hero-now-playing">
-            <NowPlaying />
           </div>
         </section>
 

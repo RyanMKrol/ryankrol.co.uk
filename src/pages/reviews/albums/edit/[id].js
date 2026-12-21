@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import StarRating from '../../../../components/StarRating';
-import MetadataBackfillModal from '../../../../components/MetadataBackfillModal';
+import CoverImageField from '../../../../components/CoverImageField';
 import MarkdownEditor from '../../../../components/MarkdownEditor';
 import Markdown from '../../../../components/Markdown';
 
@@ -12,11 +12,11 @@ export default function EditAlbumReview() {
   const [formData, setFormData] = useState({
     title: '',
     artist: '',
+    thumbnail: '',
     rating: 0,
     highlights: '',
     password: ''
   });
-  const [backfillThumbnail, setBackfillThumbnail] = useState('');
   const [originalData, setOriginalData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -47,11 +47,11 @@ export default function EditAlbumReview() {
         setFormData({
           title: album.title,
           artist: album.artist,
+          thumbnail: album.thumbnail || '',
           rating: album.rating || 0,
           highlights: album.highlights || '',
           password: ''
         });
-        setBackfillThumbnail(album.thumbnail || '');
       } catch (err) {
         setMessage('Error loading album review');
         setMessageType('error');
@@ -75,46 +75,6 @@ export default function EditAlbumReview() {
       ...formData,
       rating
     });
-  };
-
-  const handleBackfillSearch = async () => {
-    const query = formData.title.trim() || formData.artist.trim();
-    const res = await fetch(`/api/lastfm/album-search?query=${encodeURIComponent(query)}`);
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.message || 'Search failed');
-    return data.results;
-  };
-
-  const handleBackfillConfirm = async (result) => {
-    try {
-      const url = result.mbid
-        ? `/api/lastfm/album-info?mbid=${encodeURIComponent(result.mbid)}`
-        : `/api/lastfm/album-info?artist=${encodeURIComponent(result.artist)}&album=${encodeURIComponent(result.title)}`;
-
-      const res = await fetch(url);
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || 'Failed to fetch album info');
-
-      const info = data.info;
-      setFormData(prev => ({
-        ...prev,
-        lastfm: {
-          mbid: info.mbid || '',
-          url: info.url || '',
-          listeners: info.listeners || 0,
-          playcount: info.playcount || 0,
-          tags: info.tags || [],
-          trackCount: info.trackCount || 0,
-          summary: info.summary || '',
-          releaseDate: info.releaseDate || '',
-          images: info.images || {},
-        },
-      }));
-      setBackfillThumbnail(info.image || '');
-    } catch (err) {
-      setMessage(err.message || 'Failed to fetch album info');
-      setMessageType('error');
-    }
   };
 
   const handleSubmit = async (e) => {
@@ -253,48 +213,11 @@ export default function EditAlbumReview() {
             />
           </div>
 
-          <div className="collection-form-group">
-            <MetadataBackfillModal
-              buttonLabel="Backfill from Last.fm"
-              onSearch={handleBackfillSearch}
-              onConfirm={handleBackfillConfirm}
-              getResultKey={(result, i) => result.mbid ?? i}
-              renderResult={(result) => (
-                <div className="mbm-card-row">
-                  {result.image ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={result.image}
-                      alt={result.title}
-                      className="mbm-thumb"
-                      width={50}
-                      height={50}
-                    />
-                  ) : (
-                    <div className="mbm-thumb mbm-thumb-placeholder" />
-                  )}
-                  <div className="mbm-card-info">
-                    <p className="mbm-card-title"><strong>{result.title}</strong></p>
-                    {result.artist && <p className="mbm-card-secondary">{result.artist}</p>}
-                  </div>
-                </div>
-              )}
-            />
-          </div>
-
-          {backfillThumbnail && (
-            <div className="collection-form-group lastfm-cover-preview">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={backfillThumbnail}
-                alt={formData.title}
-                className="lastfm-preview-img"
-                width={80}
-                height={80}
-              />
-              <span className="lastfm-preview-label">Cover from Last.fm</span>
-            </div>
-          )}
+          <CoverImageField
+            value={formData.thumbnail}
+            onChange={handleInputChange}
+            alt={formData.title}
+          />
 
           <div className="collection-form-group">
             <label className="collection-form-label">Rating</label>
@@ -352,60 +275,6 @@ export default function EditAlbumReview() {
           </div>
         </form>
       </div>
-
-      <style jsx>{`
-        .lastfm-cover-preview {
-          display: flex;
-          align-items: center;
-          gap: 0.75rem;
-        }
-        .lastfm-preview-img {
-          object-fit: cover;
-          border-radius: var(--radius-cover);
-          flex-shrink: 0;
-        }
-        .lastfm-preview-label {
-          font-size: 0.85rem;
-          opacity: 0.7;
-          font-family: var(--font-body);
-          color: var(--color-ink);
-        }
-        .mbm-card-row {
-          display: flex;
-          gap: 0.75rem;
-          align-items: flex-start;
-        }
-        .mbm-thumb {
-          object-fit: cover;
-          border-radius: var(--radius-cover);
-          flex-shrink: 0;
-        }
-        .mbm-thumb-placeholder {
-          width: 50px;
-          height: 50px;
-          background: var(--color-hairline);
-          border-radius: var(--radius-cover);
-          flex-shrink: 0;
-        }
-        .mbm-card-info {
-          flex: 1;
-          min-width: 0;
-        }
-        .mbm-card-title {
-          font-size: 0.9rem;
-          margin: 0 0 0.25rem;
-          font-family: var(--font-body);
-          color: var(--color-ink);
-        }
-        .mbm-card-secondary {
-          font-size: 0.8rem;
-          opacity: 0.8;
-          margin: 0;
-          line-height: 1.4;
-          font-family: var(--font-body);
-          color: var(--color-ink);
-        }
-      `}</style>
     </div>
   );
 }

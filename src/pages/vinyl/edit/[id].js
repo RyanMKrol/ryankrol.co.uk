@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
-import LastfmAlbumSearch from '../../../components/LastfmAlbumSearch';
+import CoverImageField from '../../../components/CoverImageField';
 
 export default function EditVinylRecord() {
   const router = useRouter();
@@ -9,10 +9,9 @@ export default function EditVinylRecord() {
   const [formData, setFormData] = useState({
     title: '',
     artist: '',
+    thumbnail: '',
     password: ''
   });
-  const [lastfmMatch, setLastfmMatch] = useState(null);
-  const [previewThumbnail, setPreviewThumbnail] = useState('');
   const [originalData, setOriginalData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -39,9 +38,9 @@ export default function EditVinylRecord() {
         setFormData({
           title: record.title || '',
           artist: record.artist || '',
+          thumbnail: record.thumbnail || '',
           password: ''
         });
-        setPreviewThumbnail(record.thumbnail || '');
       } catch (err) {
         setMessage('Error loading vinyl record');
         setMessageType('error');
@@ -60,18 +59,6 @@ export default function EditVinylRecord() {
     });
   };
 
-  const handleLastfmSelect = (match) => {
-    if (match) {
-      setFormData(prev => ({
-        ...prev,
-        title: match.title || prev.title,
-        artist: match.artist || prev.artist,
-      }));
-      setPreviewThumbnail(match.thumbnail || '');
-    }
-    setLastfmMatch(match);
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSaving(true);
@@ -85,8 +72,7 @@ export default function EditVinylRecord() {
         },
         body: JSON.stringify({
           ...formData,
-          originalId: originalData.id,
-          lastfm: lastfmMatch?.lastfm
+          originalId: originalData.id
         }),
       });
 
@@ -159,33 +145,11 @@ export default function EditVinylRecord() {
             />
           </div>
 
-          <div className="collection-form-group">
-            <label className="collection-form-label">Re-search Last.fm</label>
-            <LastfmAlbumSearch
-              titleQuery={formData.title}
-              onSelect={handleLastfmSelect}
-            />
-            <p className="vinyl-form-hint">
-              Search and select a match to update the cover, or leave this record unchanged if no
-              good match is found.
-            </p>
-          </div>
-
-          {previewThumbnail && (
-            <div className="collection-form-group vinyl-lastfm-cover-preview">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={previewThumbnail}
-                alt={formData.title}
-                className="vinyl-lastfm-preview-img"
-                width={80}
-                height={80}
-              />
-              <span className="vinyl-lastfm-preview-label">
-                {lastfmMatch ? 'New cover from Last.fm' : 'Current cover'}
-              </span>
-            </div>
-          )}
+          <CoverImageField
+            value={formData.thumbnail}
+            onChange={handleInputChange}
+            alt={formData.title}
+          />
 
           <div className="collection-form-group">
             <label className="collection-form-label" htmlFor="password">Password</label>
@@ -211,32 +175,6 @@ export default function EditVinylRecord() {
           </div>
         </form>
       </div>
-
-      <style jsx>{`
-        .vinyl-form-hint {
-          margin-top: 0.5rem;
-          font-size: 0.85rem;
-          font-family: var(--font-body);
-          color: var(--color-ink);
-          opacity: 0.7;
-        }
-        .vinyl-lastfm-cover-preview {
-          display: flex;
-          align-items: center;
-          gap: 0.75rem;
-        }
-        .vinyl-lastfm-preview-img {
-          object-fit: cover;
-          border-radius: var(--radius-cover);
-          flex-shrink: 0;
-        }
-        .vinyl-lastfm-preview-label {
-          font-size: 0.85rem;
-          font-family: var(--font-body);
-          color: var(--color-ink);
-          opacity: 0.7;
-        }
-      `}</style>
     </div>
   );
 }

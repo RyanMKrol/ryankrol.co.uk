@@ -32,11 +32,10 @@ const BASE = `http://localhost:${PORT}`;
 const TOLERANCE_PX = 0.5;
 const API_DELAY_MS = 2500;
 
-// Every fetch the home page (and header) makes, all delayed so the full-skeleton state is stable.
+// Every fetch the home page makes, all delayed so the full-skeleton state is stable.
 const HOME_APIS = [
   '/api/reviews/movies', '/api/reviews/tv', '/api/reviews/books', '/api/reviews/albums',
   '/api/vinyl', '/api/workouts/stats', '/api/hot-takes', '/api/top-of-mind',
-  '/api/lastfm/now-playing',
 ];
 
 // Landmarks that exist in BOTH the skeleton and loaded states. Their top must not move.

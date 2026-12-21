@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import Pill from './Pill';
-import NowPlaying from './NowPlaying';
 import { shouldShowScrollFade } from '../lib/scrollFade';
 
 const NAV_SECTIONS = [
@@ -13,7 +12,6 @@ const NAV_SECTIONS = [
   { key: 'perfumes', label: 'perfumes', href: '/reviews/perfumes', prefixes: ['/reviews/perfumes'] },
   { key: 'vinyl', label: 'vinyl', href: '/vinyl', prefixes: ['/vinyl'] },
   { key: 'workouts', label: 'workouts', href: '/workouts', prefixes: ['/workouts', '/exercises', '/programmes'] },
-  { key: 'listening', label: 'listening', href: '/listening', prefixes: ['/listening'] },
   { key: 'projects', label: 'projects', href: '/projects', prefixes: ['/projects'] },
   { key: 'hot-takes', label: 'hot takes', href: '/hot-takes', prefixes: ['/hot-takes'] },
 ];
@@ -145,9 +143,6 @@ export default function Header() {
         </nav>
 
         <div className="header-right">
-          <div className="header-now-playing">
-            <NowPlaying />
-          </div>
           <button
             type="button"
             className="nav-menu-toggle"

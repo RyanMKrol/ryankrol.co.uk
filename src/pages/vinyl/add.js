@@ -1,16 +1,16 @@
 import { useState } from 'react';
 import { useRouter } from 'next/router';
 import Head from 'next/head';
-import LastfmAlbumSearch from '../../components/LastfmAlbumSearch';
+import CoverImageField from '../../components/CoverImageField';
 
 export default function AddVinyl() {
   const router = useRouter();
   const [formData, setFormData] = useState({
     title: '',
     artist: '',
+    thumbnail: '',
     password: ''
   });
-  const [lastfmMatch, setLastfmMatch] = useState(null);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
   const [messageType, setMessageType] = useState('');
@@ -22,33 +22,10 @@ export default function AddVinyl() {
     });
   };
 
-  const handleLastfmSelect = (match) => {
-    if (match) {
-      setFormData(prev => ({
-        ...prev,
-        title: match.title || prev.title,
-        artist: match.artist || prev.artist,
-      }));
-    }
-    setLastfmMatch(match);
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
-
-    if (!lastfmMatch) {
-      setMessage('Search and select a Last.fm match before saving');
-      setMessageType('error');
-      return;
-    }
-
     setSaving(true);
     setMessage('');
-
-    const body = {
-      ...formData,
-      lastfm: lastfmMatch.lastfm,
-    };
 
     try {
       const response = await fetch('/api/vinyl/add', {
@@ -56,7 +33,7 @@ export default function AddVinyl() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(body),
+        body: JSON.stringify(formData),
       });
 
       const result = await response.json();
@@ -124,32 +101,11 @@ export default function AddVinyl() {
               />
             </div>
 
-            <div className="collection-form-group">
-              <label className="collection-form-label">Last.fm Match *</label>
-              <LastfmAlbumSearch
-                titleQuery={formData.title}
-                onSelect={handleLastfmSelect}
-              />
-              {!lastfmMatch && (
-                <p className="vinyl-form-hint">
-                  Search and select a Last.fm match before saving
-                </p>
-              )}
-            </div>
-
-            {lastfmMatch?.thumbnail && (
-              <div className="collection-form-group vinyl-lastfm-cover-preview">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={lastfmMatch.thumbnail}
-                  alt={formData.title}
-                  className="vinyl-lastfm-preview-img"
-                  width={80}
-                  height={80}
-                />
-                <span className="vinyl-lastfm-preview-label">Cover from Last.fm</span>
-              </div>
-            )}
+            <CoverImageField
+              value={formData.thumbnail}
+              onChange={handleInputChange}
+              alt={formData.title}
+            />
 
             <div className="collection-form-group">
               <label className="collection-form-label" htmlFor="password">Password *</label>
@@ -167,39 +123,13 @@ export default function AddVinyl() {
             <button
               type="submit"
               className="collection-form-button"
-              disabled={saving || !lastfmMatch}
+              disabled={saving}
             >
               {saving ? 'Adding Record...' : 'Add Vinyl Record'}
             </button>
           </form>
         </div>
       </div>
-
-      <style jsx>{`
-        .vinyl-form-hint {
-          margin-top: 0.5rem;
-          font-size: 0.85rem;
-          font-family: var(--font-body);
-          color: var(--color-ink);
-          opacity: 0.7;
-        }
-        .vinyl-lastfm-cover-preview {
-          display: flex;
-          align-items: center;
-          gap: 0.75rem;
-        }
-        .vinyl-lastfm-preview-img {
-          object-fit: cover;
-          border-radius: var(--radius-cover);
-          flex-shrink: 0;
-        }
-        .vinyl-lastfm-preview-label {
-          font-size: 0.85rem;
-          font-family: var(--font-body);
-          color: var(--color-ink);
-          opacity: 0.7;
-        }
-      `}</style>
     </>
   );
 }

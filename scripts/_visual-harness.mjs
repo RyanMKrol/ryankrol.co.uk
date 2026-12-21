@@ -183,14 +183,6 @@ const hotTakes = [
   { id: 'ht4', text: 'Tabs vs spaces is settled; stop relitigating it.', date: '02-06-2026' },
   { id: 'ht5', text: 'Every good side project dies at the auth screen.', date: '18-05-2026' },
 ];
-const nowPlaying = {
-  isPlaying: true,
-  track: { name: 'Time (You and I)', artist: 'Khruangbin', album: 'Mordechai', albumArt: 'https://example.invalid/np.png', lastFmUrl: 'https://www.last.fm/music/x', timestamp: 1751800000 },
-};
-const topAlbums = {
-  albums: Array.from({ length: 12 }, (_, i) => ({ name: i === 0 ? 'Mordechai' : `Album ${i + 1}`, artist: i === 0 ? 'Khruangbin' : `Artist ${i + 1}`, playcount: 300 - i * 17, url: 'https://www.last.fm/music/x', image: 'https://example.invalid/a.png', rank: i + 1 })),
-  totalPages: 1, page: 1, total: 12, period: '3month',
-};
 // GitHub repos — distinct topics (no substring overlap), varied stars/commits/lastPush for sort, some archived.
 const mkRepo = (name, description, topics, stars, commitCount, lastPush, archived = false) => ({
   name, fullName: `RyanMKrol/${name}`, description, url: 'https://github.com/x', language: topics[0] === 'python' ? 'Python' : 'JavaScript',
@@ -268,8 +260,6 @@ export function fixtureFor(pathname) {
   if (pathname === '/api/reviews/perfumes') return perfumes;
   if (pathname === '/api/vinyl') return vinyl;
   if (pathname === '/api/hot-takes') return hotTakes;
-  if (pathname === '/api/lastfm/now-playing') return nowPlaying;
-  if (pathname === '/api/lastfm/top-albums') return topAlbums;
   if (pathname === '/api/github/repos') return githubRepos;
   if (pathname === '/api/workouts/stats') return workoutStats;
   if (pathname === '/api/workouts') return workoutsList;
@@ -285,7 +275,7 @@ export function fixtureFor(pathname) {
 // ── PAGES: one baseline screenshot per route. `waitFor` doubles as a presence gate. ────────────
 const REVIEW_COMMON = ['src/components/ReviewCard.js', 'src/components/StarRating.js', 'src/components/SortButtons.js', 'src/components/SearchInput.js'];
 export const PAGES = [
-  { name: 'home', path: '/', waitFor: ['.home-wall-tile-link', '.home-top-of-mind-panel'], description: 'Home — hero, now-playing, Top of Mind hero-band panel (T351, fresh saved note), collection wall, on-the-shelf + hot-takes rail panels.', covers: ['src/pages/index.js', 'src/styles/globals.css', 'src/components/NowPlaying.js', 'src/components/StatBlock.js', 'src/components/CoverTile.js', 'src/components/Markdown.js'] },
+  { name: 'home', path: '/', waitFor: ['.home-wall-tile-link', '.home-top-of-mind-panel'], description: 'Home — hero, Top of Mind hero-band panel (T351, fresh saved note), collection wall, on-the-shelf + hot-takes rail panels.', covers: ['src/pages/index.js', 'src/styles/globals.css', 'src/components/StatBlock.js', 'src/components/CoverTile.js', 'src/components/Markdown.js'] },
   {
     name: 'home-loading',
     path: '/',
@@ -295,11 +285,10 @@ export const PAGES = [
     delayRoutes: { '/api/hot-takes': 6000, '/api/vinyl': 6000 },
   },
   { name: 'tom', path: '/tom', waitFor: ['.collection-form-card'], description: '/tom — Top of Mind editor: MarkdownEditor with B/I/List/Link toolbar plus a live Markdown preview pane of the saved note (T389).', covers: ['src/pages/tom.js', 'src/components/MarkdownEditor.js', 'src/components/Markdown.js', 'src/styles/globals.css'] },
-  { name: 'listening', path: '/listening', waitFor: ['.listening-row'], description: 'Last.fm top albums (3-month) with playcount bars.', covers: ['src/pages/listening/index.js', 'src/components/CoverTile.js'] },
   { name: 'projects', path: '/projects', waitFor: ['.project-card'], description: 'GitHub repo cards with search + tag-filter pills + sort.', covers: ['src/pages/projects/index.js', 'src/components/Pill.js', 'src/components/Badge.js', 'src/components/Tooltip.js'] },
   { name: 'vinyl', path: '/vinyl', waitFor: ['.vinyl-letter-header'], description: 'Vinyl collection grouped by artist (covers view).', covers: ['src/pages/vinyl/index.js', 'src/components/PillGroup.js', 'src/components/CoverTile.js'] },
   { name: 'vinyl-edit', path: '/vinyl/edit', waitFor: ['.review-edit-card'], description: 'Vinyl edit list — every record linking to its per-record edit page (T381).', covers: ['src/pages/vinyl/edit.js', 'src/styles/globals.css'] },
-  { name: 'vinyl-edit-detail', path: '/vinyl/edit/vn-in-rainbows', waitFor: ['.collection-form-card'], description: 'Vinyl edit detail page — title/artist fields, Last.fm re-search, current cover preview, password field (T381).', covers: ['src/pages/vinyl/edit/[id].js', 'src/components/LastfmAlbumSearch.js', 'src/styles/globals.css'] },
+  { name: 'vinyl-edit-detail', path: '/vinyl/edit/vn-in-rainbows', waitFor: ['.collection-form-card'], description: 'Vinyl edit detail page — title/artist fields, cover image URL with preview, password field (T381).', covers: ['src/pages/vinyl/edit/[id].js', 'src/components/CoverImageField.js', 'src/styles/globals.css'] },
   { name: 'hot-takes', path: '/hot-takes', waitFor: ['.hot-takes-item'], description: 'Newest-first bulleted hot-takes list.', covers: ['src/pages/hot-takes/index.js'] },
   { name: 'hot-takes-add', path: '/hot-takes/add', waitFor: ['.collection-form-card'], description: 'Hot takes add form — MarkdownEditor with B/I/List/Link toolbar (T355).', covers: ['src/pages/hot-takes/add.js', 'src/components/MarkdownEditor.js', 'src/styles/globals.css'] },
   { name: 'hot-takes-edit', path: '/hot-takes/edit', waitFor: ['.review-edit-card'], description: 'Hot takes edit list — newest-first, each item linking to its detail edit page (T359).', covers: ['src/pages/hot-takes/edit.js', 'src/styles/globals.css'] },
@@ -367,7 +356,6 @@ const bespokeFlows = [
   // Vinyl — list view, search, and sort-by-artist is the default (covers view is the baseline PAGES shot).
   { name: 'vinyl-list-view', path: '/vinyl', waitFor: ['.vinyl-letter-header'], flow: 'Click the "list" view pill; the cover grid becomes text rows.', description: 'Vinyl collection in list view.', covers: ['src/pages/vinyl/index.js', 'src/components/PillGroup.js'], actions: async (page) => { await page.click('.collection-pill:text-is("list")'); await page.waitForSelector('.vinyl-list-row', { state: 'visible', timeout: 10000 }); } },
   { name: 'vinyl-search', path: '/vinyl', waitFor: ['.vinyl-letter-header'], flow: 'Search vinyl for "daft"; list narrows to Daft Punk records.', description: 'Vinyl filtered by search to "daft".', covers: ['src/pages/vinyl/index.js', 'src/components/SearchInput.js'], actions: async (page) => { await page.fill('.collection-search-input input', 'daft'); } },
-  { name: 'listening-period-3month', path: '/listening', waitFor: ['.listening-row'], flow: 'Click the "3 months" period pill; the ranked list + subtitle update for the 3-month window.', description: 'Listening top albums scoped to the last 3 months.', covers: ['src/pages/listening/index.js', 'src/components/PillGroup.js'], actions: async (page) => { await page.click('.collection-pill:text-is("3 months")'); } },
   // Workouts — split filter (each type) + period filter (each range).
   { name: 'workouts-split-push', path: '/workouts', waitFor: ['.workout-session-card'], flow: 'Click the "Push" split pill; list + stats recompute to Push sessions.', description: 'Workouts filtered to the Push split.', covers: ['src/pages/workouts/index.js', 'src/components/PillGroup.js', 'src/components/ProgrammeOverviewCharts.js'], actions: async (page) => { await page.click('.collection-pill:text-is("Push")'); } },
   { name: 'workouts-split-pull', path: '/workouts', waitFor: ['.workout-session-card'], flow: 'Click the "Pull" split pill.', description: 'Workouts filtered to the Pull split.', covers: ['src/pages/workouts/index.js', 'src/components/PillGroup.js', 'src/components/ProgrammeOverviewCharts.js'], actions: async (page) => { await page.click('.collection-pill:text-is("Pull")'); } },

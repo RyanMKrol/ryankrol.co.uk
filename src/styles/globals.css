@@ -73,7 +73,7 @@
   --color-chart-marigold-bg: rgba(244, 167, 44, 0.15);
 
   /* Legacy multi-theme variable names (T169) — a handful of not-yet-migrated
-     selectors (form controls, pagination/filter states, now-playing, scrollbar)
+     selectors (form controls, pagination/filter states, scrollbar)
      still reference the pre-Collection theme's variable names. Those names were
      previously defined ONLY inside the html.matrix-active override, so outside
      Matrix mode they resolved to nothing and those selectors silently lost their
@@ -120,11 +120,6 @@
   --color-filter-hover-bg: var(--color-hairline);
   --color-filter-active-bg: var(--color-ink);
   --color-filter-active-hover-bg: var(--color-ink-soft);
-  --color-now-playing-start: var(--accent-listening);
-  --color-now-playing-end: var(--color-ink);
-  --color-now-playing-text: #FFFFFF;
-  --color-now-playing-inactive: var(--color-hairline);
-  --color-now-playing-inactive-text: var(--color-ink-mute);
   --color-pagination-active-text: #FFFFFF;
   --color-filter-active-text: #FFFFFF;
   --color-warmup-border: var(--color-warmup-text);
@@ -652,8 +647,6 @@ html.matrix-active {
   /* Components */
   --color-star-filled: #00ff41;
   --color-star-empty: #004400;
-  --color-now-playing-start: #003300;
-  --color-now-playing-end: #004400;
 
   /* Spacing & Shape */
   --radius-base: 0;
@@ -693,10 +686,6 @@ html.matrix-active {
   --color-progress-positive: #00ff41;
   --color-progress-negative: #ff4444;
 
-  /* Now playing inactive */
-  --color-now-playing-inactive: rgba(0, 8, 0, 0.6);
-  --color-now-playing-inactive-text: #008811;
-  --color-now-playing-text: #00ff41;
   --color-pagination-active-text: #00ff41;
   --color-filter-active-text: #00ff41;
 
@@ -1773,72 +1762,6 @@ input[type='range'].form-input::-moz-range-thumb {
   background-color: var(--color-filter-active-hover-bg);
 }
 
-.track-link-single {
-  text-decoration: none;
-  color: inherit;
-}
-
-.now-playing-chip.track-link-single {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  width: 100%;
-  border: var(--border-width) solid var(--color-ink);
-  border-radius: var(--radius-pill);
-  background: var(--color-card);
-  padding: 0.4rem 0.9rem;
-  font-family: var(--font-body);
-  font-weight: 600;
-}
-
-.track-link-single:hover {
-  text-decoration: underline;
-}
-
-.now-playing-chip.track-link-single:hover {
-  text-decoration: none;
-}
-
-.single-line-track {
-  font-size: 0.875rem;
-  font-weight: 500;
-  width: 100%;
-  line-height: 1.4rem;
-}
-
-/* Marquee Component */
-.marquee-container {
-  width: 100%;
-}
-
-.marquee-text {
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-}
-
-.marquee-text.scrolling {
-  animation-name: marquee;
-  animation-iteration-count: infinite;
-  animation-timing-function: linear;
-}
-
-
-@keyframes marquee {
-  0% {
-    transform: translateX(0);
-  }
-  50% {
-    transform: translateX(-100%);
-  }
-  50.01% {
-    transform: translateX(100%);
-  }
-  100% {
-    transform: translateX(0);
-  }
-}
-
-/* Header styling for Now Playing */
 .header-content {
   display: flex;
   justify-content: space-between;
@@ -1850,66 +1773,6 @@ input[type='range'].form-input::-moz-range-thumb {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-}
-
-.header-now-playing {
-  width: 260px;
-  flex-shrink: 0;
-}
-
-.now-playing-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  width: 100%;
-  border: var(--border-width) solid var(--color-ink);
-  border-radius: var(--radius-pill);
-  background: var(--color-card);
-  padding: 0.4rem 0.9rem;
-  font-family: var(--font-body);
-  font-weight: 600;
-}
-
-.now-playing-chip[href] {
-  cursor: pointer;
-}
-
-.now-playing-dot {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: var(--color-ink-mute);
-  flex-shrink: 0;
-}
-
-.now-playing-dot.playing {
-  background: var(--accent-projects);
-}
-
-.now-playing-label {
-  font-size: 0.8rem;
-  color: var(--color-ink-soft);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  /* Same fixed line-height as .single-line-track so the chip is the same height in its
-     loading, offline, and playing states (the label's smaller font otherwise makes the
-     loading chip ~2px shorter, nudging the hero when the track resolves). */
-  line-height: 1.4rem;
-}
-
-.now-playing-split {
-  min-width: 0;
-  flex: 1;
-}
-
-.header-now-playing .single-line-track {
-  font-size: 0.8rem;
-  width: 100%;
-}
-
-.header-now-playing .marquee-container {
-  width: 100%;
 }
 
 /* ===== Utility / Semantic Classes ===== */
@@ -2343,15 +2206,6 @@ input[type='range'].form-input::-moz-range-thumb {
   gap: 0.5rem;
 }
 
-/* Listening page items */
-.listening-item {
-  padding: 1rem;
-  border-bottom: 1px solid var(--color-border);
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-
 /* Vinyl page */
 .vinyl-section-header {
   font-size: 1.5rem;
@@ -2489,7 +2343,7 @@ input[type='range'].form-input::-moz-range-thumb {
   text-shadow: var(--matrix-glow);
 }
 
-/* Page subtitle (for project/listening/vinyl pages) */
+/* Page subtitle (for project/vinyl pages) */
 .page-subtitle {
   font-size: 1rem;
   color: var(--color-text-muted);
@@ -2633,10 +2487,6 @@ input[type='range'].form-input::-moz-range-thumb {
 
   .header-right {
     align-items: center;
-  }
-
-  .header-now-playing {
-    width: 180px;
   }
 
   .collection-nav-pills {
@@ -2801,135 +2651,6 @@ body::before {
 @media (max-width: 600px) {
   .home-grid {
     grid-template-columns: 1fr;
-  }
-}
-
-/* ===== Listening Page (T157) ===== */
-
-.listening-ranked-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.listening-row {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 0.85rem 1.25rem;
-  border: var(--border-width) solid var(--color-ink);
-  border-radius: var(--radius-card);
-  background: var(--color-card);
-  text-decoration: none;
-  color: inherit;
-  transition: transform 0.15s;
-}
-
-.listening-row:hover {
-  transform: translateY(-1px);
-}
-
-.listening-row-top {
-  background: var(--accent-listening);
-  border-color: var(--accent-listening);
-  color: #FFFFFF;
-}
-
-.listening-rank {
-  min-width: 1.75rem;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 1.4rem;
-  text-align: center;
-  color: var(--color-ink-mute);
-}
-
-.listening-row-top .listening-rank {
-  color: #FFFFFF;
-}
-
-.listening-cover-thumb {
-  width: 44px;
-  height: 44px;
-  flex-shrink: 0;
-  border-radius: var(--radius-cover);
-  overflow: hidden;
-  background-size: cover;
-  background-position: center;
-}
-
-.listening-cover-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.listening-row-info {
-  flex: 1;
-  min-width: 0;
-}
-
-.listening-row-title {
-  font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.listening-row-artist {
-  font-size: 0.85rem;
-  color: var(--color-ink-mute);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.listening-row-top .listening-row-artist {
-  color: rgba(255, 255, 255, 0.75);
-}
-
-.listening-bar-track {
-  flex: 2;
-  height: 10px;
-  border-radius: var(--radius-pill);
-  background: var(--color-hairline-strong);
-  overflow: hidden;
-}
-
-.listening-row-top .listening-bar-track {
-  background: rgba(255, 255, 255, 0.25);
-}
-
-.listening-bar-fill {
-  height: 100%;
-  border-radius: var(--radius-pill);
-  background: var(--accent-listening);
-}
-
-.listening-row-top .listening-bar-fill {
-  background: #FFFFFF;
-}
-
-.listening-playcount {
-  min-width: 2.5rem;
-  text-align: right;
-  font-family: var(--font-mono);
-  font-weight: 700;
-  color: var(--color-ink-mute);
-}
-
-.listening-row-top .listening-playcount {
-  color: #FFFFFF;
-}
-
-@media (max-width: 600px) {
-  .listening-row {
-    padding: 0.75rem 1rem;
-  }
-
-  .listening-bar-track {
-    display: none;
   }
 }
 
@@ -3333,10 +3054,6 @@ body::before {
 
 .home-hero-meta p {
   margin: 0.15rem 0;
-}
-
-.home-hero-now-playing {
-  display: none;
 }
 
 .home-stats {
@@ -4022,15 +3739,6 @@ body::before {
   }
 
   .home-hero-meta {
-    display: none;
-  }
-
-  .home-hero-now-playing {
-    display: block;
-    margin-top: 1.25rem;
-  }
-
-  .header-now-playing {
     display: none;
   }
 

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/router';
 import StarRating from '../../../components/StarRating';
-import LastfmAlbumSearch from '../../../components/LastfmAlbumSearch';
+import CoverImageField from '../../../components/CoverImageField';
 import MarkdownEditor from '../../../components/MarkdownEditor';
 import Markdown from '../../../components/Markdown';
 
@@ -10,15 +10,14 @@ export default function AddAlbumReview() {
   const [formData, setFormData] = useState({
     title: '',
     artist: '',
+    thumbnail: '',
     rating: 0,
     highlights: '',
     password: ''
   });
-  const [lastfmMatch, setLastfmMatch] = useState(null);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
   const [messageType, setMessageType] = useState('');
-  const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
 
   const handleInputChange = (e) => {
     setFormData({
@@ -34,34 +33,10 @@ export default function AddAlbumReview() {
     });
   };
 
-  const handleLastfmSelect = (match) => {
-    if (match) {
-      setFormData(prev => ({
-        ...prev,
-        title: match.title || prev.title,
-        artist: match.artist || prev.artist,
-      }));
-    }
-    setLastfmMatch(match);
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setHasAttemptedSubmit(true);
-
-    if (!lastfmMatch) {
-      setMessage('Search and select a Last.fm match before saving');
-      setMessageType('error');
-      return;
-    }
-
     setSaving(true);
     setMessage('');
-
-    const body = {
-      ...formData,
-      lastfm: lastfmMatch.lastfm,
-    };
 
     try {
       const response = await fetch('/api/reviews/albums/add', {
@@ -69,7 +44,7 @@ export default function AddAlbumReview() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(body),
+        body: JSON.stringify(formData),
       });
 
       const result = await response.json();
@@ -132,32 +107,11 @@ export default function AddAlbumReview() {
             />
           </div>
 
-          <div className="collection-form-group">
-            <label className="collection-form-label">Last.fm Match</label>
-            <LastfmAlbumSearch
-              titleQuery={formData.title}
-              onSelect={handleLastfmSelect}
-            />
-            {hasAttemptedSubmit && !lastfmMatch && (
-              <p className="collection-form-message collection-form-message-error">
-                Search and select a Last.fm match before saving
-              </p>
-            )}
-          </div>
-
-          {lastfmMatch?.thumbnail && (
-            <div className="collection-form-group lastfm-cover-preview">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={lastfmMatch.thumbnail}
-                alt={formData.title}
-                className="lastfm-preview-img"
-                width={80}
-                height={80}
-              />
-              <span className="lastfm-preview-label">Cover from Last.fm</span>
-            </div>
-          )}
+          <CoverImageField
+            value={formData.thumbnail}
+            onChange={handleInputChange}
+            alt={formData.title}
+          />
 
           <div className="collection-form-group">
             <label className="collection-form-label">Rating</label>
@@ -198,31 +152,12 @@ export default function AddAlbumReview() {
           <button
             type="submit"
             className="collection-form-button"
-            disabled={saving || formData.rating === 0 || !lastfmMatch}
+            disabled={saving || formData.rating === 0}
           >
             {saving ? 'Adding Review...' : 'Add Review'}
           </button>
         </form>
       </div>
-
-      <style jsx>{`
-        .lastfm-cover-preview {
-          display: flex;
-          align-items: center;
-          gap: 0.75rem;
-        }
-        .lastfm-preview-img {
-          object-fit: cover;
-          border-radius: var(--radius-cover);
-          flex-shrink: 0;
-        }
-        .lastfm-preview-label {
-          font-size: 0.85rem;
-          opacity: 0.7;
-          font-family: var(--font-body);
-          color: var(--color-ink);
-        }
-      `}</style>
     </div>
   );
 }

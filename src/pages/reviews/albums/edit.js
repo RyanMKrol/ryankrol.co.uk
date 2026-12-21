@@ -58,9 +58,6 @@ export default function EditAlbums() {
   return (
     <div className="review-container">
       <h1 className="page-title">edit album reviews</h1>
-      <Link href="/reviews/albums/backfill" className="backfill-link">
-        Backfill metadata
-      </Link>
 
       <MasonryColumns
         items={albums}
@@ -86,14 +83,6 @@ export default function EditAlbums() {
           </div>
         )}
       />
-
-      <style jsx>{`
-        .backfill-link {
-          display: inline-block;
-          margin-bottom: 1rem;
-          color: var(--color-accent-secondary);
-        }
-      `}</style>
     </div>
   );
 }
