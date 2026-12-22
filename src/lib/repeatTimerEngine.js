@@ -1,6 +1,6 @@
 import {
   SOUNDS, STORAGE_KEY, clampSecs, clampVolume, formatRoundsDone, parseSettings, volumeToGain,
-} from './stretchTimer';
+} from './repeatTimer';
 
 const SOUND_SECS = 5; // rendered length of every sound, ring-out included
 const QUEUE_AHEAD_SECS = 240;
@@ -37,13 +37,13 @@ async function renderSound(id) {
 }
 
 /**
- * The stretch timer itself, independent of React. Chimes are queued minutes ahead on the audio
+ * The repeat timer itself, independent of React. Chimes are queued minutes ahead on the audio
  * clock, so they stay on time even when the browser slows down a background tab.
  *
  * `onChange` fires whenever something other than the passing of time changes; the component reads
  * the countdown itself with `getTimeLeft()` on each animation frame.
  */
-export function createStretchTimer({ onChange = () => {}, now = () => performance.now() / 1000 } = {}) {
+export function createRepeatTimer({ onChange = () => {}, now = () => performance.now() / 1000 } = {}) {
   let settings = parseSettings(readStorage());
   let run = null; // { end, round, buffer, offset, next }
   let note = ''; // "3 rounds done", shown after stopping

@@ -35,11 +35,11 @@
   --accent-hot-takes: #C1443B;
   --accent-tools: #1B7FBF;
 
-  /* Stretch timer (/tools/stretch-timer) */
-  --stretch-sky: #FFE6DA;
-  --stretch-sun: #FF9C7D;
-  --stretch-fill: var(--color-ink);
-  --stretch-on-fill: #FFFFFF;
+  /* Repeat timer (/tools/repeat-timer) */
+  --repeat-sky: #FFE6DA;
+  --repeat-sun: #FF9C7D;
+  --repeat-fill: var(--color-ink);
+  --repeat-on-fill: #FFFFFF;
 
   /* Perfume pip meter */
   --pip-filled: #7A5AF8;
@@ -713,11 +713,11 @@ html.matrix-active {
   --input-bg: rgba(0, 8, 0, 0.9);
   --input-focus-shadow: 0 0 5px rgba(0, 255, 65, 0.4);
 
-  /* Stretch timer */
-  --stretch-sky: rgba(0, 12, 0, 0.75);
-  --stretch-sun: rgba(0, 255, 65, 0.18);
-  --stretch-fill: #00ff41;
-  --stretch-on-fill: #001a00;
+  /* Repeat timer */
+  --repeat-sky: rgba(0, 12, 0, 0.75);
+  --repeat-sun: rgba(0, 255, 65, 0.18);
+  --repeat-fill: #00ff41;
+  --repeat-on-fill: #001a00;
 
   /* Project tags */
   --color-tag-bg: rgba(0, 255, 65, 0.1);
@@ -4222,9 +4222,9 @@ body::before {
   text-decoration: underline;
 }
 
-/* ===== Stretch timer ===== */
+/* ===== Repeat timer ===== */
 
-.stretch-timer {
+.repeat-timer {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
@@ -4233,25 +4233,25 @@ body::before {
   text-align: center;
 }
 
-.stretch-timer button,
-.stretch-timer input {
+.repeat-timer button,
+.repeat-timer input {
   font: inherit;
   color: inherit;
 }
 
-.stretch-timer button {
+.repeat-timer button {
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
 
-.stretch-timer :focus-visible {
+.repeat-timer :focus-visible {
   outline: 3px solid var(--color-text);
   outline-offset: 3px;
 }
 
 /* isolation keeps the sun's negative z-index inside the stage. */
-.stretch-stage {
+.repeat-stage {
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -4264,10 +4264,10 @@ body::before {
   padding: 1.5rem 1rem;
   border: var(--border-width) solid var(--color-text);
   border-radius: var(--radius-card);
-  background: var(--stretch-sky);
+  background: var(--repeat-sky);
 }
 
-.stretch-sun {
+.repeat-sun {
   position: absolute;
   z-index: -1;
   top: 0;
@@ -4275,11 +4275,11 @@ body::before {
   right: -15%;
   height: 130%;
   border-radius: 50% 50% 0 0 / 6rem 6rem 0 0;
-  background: var(--stretch-sun);
+  background: var(--repeat-sun);
   will-change: transform;
 }
 
-.stretch-dial {
+.repeat-dial {
   display: grid;
   grid-template-columns: 64px minmax(0, 1fr) 64px;
   align-items: center;
@@ -4287,7 +4287,7 @@ body::before {
   max-width: 780px;
 }
 
-.stretch-number {
+.repeat-number {
   font-family: var(--font-display);
   font-size: min(34vw, 38vh, 280px);
   font-weight: 800;
@@ -4296,15 +4296,15 @@ body::before {
   line-height: 1;
 }
 
-.stretch-number.is-mid {
+.repeat-number.is-mid {
   font-size: min(18vw, 34vh, 220px);
 }
 
-.stretch-number.is-long {
+.repeat-number.is-long {
   font-size: min(13.5vw, 30vh, 180px);
 }
 
-.stretch-step {
+.repeat-step {
   display: grid;
   place-items: center;
   width: 64px;
@@ -4316,7 +4316,7 @@ body::before {
   -webkit-user-select: none;
 }
 
-.stretch-step svg {
+.repeat-step svg {
   width: 26px;
   height: 26px;
   stroke: currentColor;
@@ -4325,53 +4325,53 @@ body::before {
   pointer-events: none;
 }
 
-.stretch-step:disabled {
+.repeat-step:disabled {
   opacity: 0.35;
   cursor: default;
 }
 
-.stretch-every {
+.repeat-every {
   font-size: 1.2rem;
   font-weight: 700;
 }
 
-.stretch-round {
+.repeat-round {
   min-height: 1.6em;
 }
 
-.stretch-timer .stretch-go {
+.repeat-timer .repeat-go {
   width: min(100%, 320px);
   min-height: 72px;
   border: 0;
   border-radius: var(--radius-pill);
-  background: var(--stretch-fill);
-  color: var(--stretch-on-fill);
+  background: var(--repeat-fill);
+  color: var(--repeat-on-fill);
   font-size: 1.5rem;
   font-weight: 700;
 }
 
-.stretch-go:active {
+.repeat-go:active {
   transform: scale(0.98);
 }
 
-.stretch-sounds {
+.repeat-sounds {
   min-width: 0;
   border: 0;
 }
 
-.stretch-sounds legend {
+.repeat-sounds legend {
   margin: 0 auto 0.6rem;
   font-weight: 700;
 }
 
-.stretch-sound-list {
+.repeat-sound-list {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.5rem;
 }
 
-.stretch-sound {
+.repeat-sound {
   position: relative;
   flex: 0 1 calc((100% - 1rem) / 3);
   display: flex;
@@ -4387,7 +4387,7 @@ body::before {
   cursor: pointer;
 }
 
-.stretch-sound input {
+.repeat-sound input {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -4397,25 +4397,25 @@ body::before {
   cursor: pointer;
 }
 
-.stretch-sound svg {
+.repeat-sound svg {
   flex: none;
   width: 13px;
   height: 14px;
   fill: currentColor;
 }
 
-.stretch-sound.is-selected {
-  background: var(--stretch-fill);
-  color: var(--stretch-on-fill);
+.repeat-sound.is-selected {
+  background: var(--repeat-fill);
+  color: var(--repeat-on-fill);
   font-weight: 700;
 }
 
-.stretch-sound:has(:focus-visible) {
+.repeat-sound:has(:focus-visible) {
   outline: 3px solid var(--color-text);
   outline-offset: 3px;
 }
 
-.stretch-volume {
+.repeat-volume {
   display: flex;
   align-items: center;
   gap: 0.9rem;
@@ -4425,23 +4425,23 @@ body::before {
   font-weight: 700;
 }
 
-.stretch-volume input {
+.repeat-volume input {
   flex: 1;
   min-width: 0;
   height: 44px;
   margin: 0;
-  accent-color: var(--stretch-fill);
+  accent-color: var(--repeat-fill);
   cursor: pointer;
 }
 
 @media (max-width: 560px) {
-  .stretch-sound {
+  .repeat-sound {
     flex-basis: calc((100% - 0.5rem) / 2);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stretch-go:active {
+  .repeat-go:active {
     transform: none;
   }
 }

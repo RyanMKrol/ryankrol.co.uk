@@ -2,9 +2,9 @@
 // src/pages/tools/<slug>.js and add an entry here; the card grid picks it up.
 export const TOOLS = [
   {
-    slug: 'stretch-timer',
-    name: 'Stretch timer',
-    description: 'A repeating countdown that plays a soft marimba sound each time a stretch is up.',
+    slug: 'repeat-timer',
+    name: 'Repeat timer',
+    description: 'A repeating countdown that plays a soft marimba sound each time it reaches zero.',
   },
 ];
 

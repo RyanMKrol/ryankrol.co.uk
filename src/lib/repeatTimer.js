@@ -1,10 +1,10 @@
-// Pure logic for the stretch timer (/tools/stretch-timer): limits, saved settings, wording and
-// sound definitions. The audio + clock engine lives in stretchTimerEngine.js.
+// Pure logic for the repeat timer (/tools/repeat-timer): limits, saved settings, wording and
+// sound definitions. The audio + clock engine lives in repeatTimerEngine.js.
 
 export const MIN_SECS = 5;
 export const MAX_SECS = 600;
 export const STEP_SECS = 5;
-export const STORAGE_KEY = 'stretch-timer';
+export const STORAGE_KEY = 'repeat-timer';
 export const DEFAULT_SETTINGS = { secs: 30, sound: 'wood', vol: 70 };
 
 // One struck wooden bar: a warm body plus a brief knock two octaves up.

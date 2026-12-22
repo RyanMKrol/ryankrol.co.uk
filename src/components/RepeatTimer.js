@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   DEFAULT_SETTINGS, MAX_SECS, MIN_SECS, SOUNDS, STEP_SECS, formatClock, formatDuration,
-} from '../lib/stretchTimer';
-import { createStretchTimer } from '../lib/stretchTimerEngine';
+} from '../lib/repeatTimer';
+import { createRepeatTimer } from '../lib/repeatTimerEngine';
 
 const HOLD_DELAY_MS = 450;
 const HOLD_REPEAT_MS = 130;
@@ -10,7 +10,7 @@ const HOLD_REPEAT_MS = 130;
 // How far down the stage the sun sits: high at the start of a round, nearly set at the end.
 const sunPosition = (fractionLeft) => `translateY(${(-12 + (1 - fractionLeft) * 89).toFixed(2)}%)`;
 
-export default function StretchTimer() {
+export default function RepeatTimer() {
   const timerRef = useRef(null);
   const sunRef = useRef(null);
   const volumeRef = useRef(null);
@@ -42,7 +42,7 @@ export default function StretchTimer() {
       if (frame === null) tick();
     }
 
-    const timer = createStretchTimer({ onChange: handleChange });
+    const timer = createRepeatTimer({ onChange: handleChange });
     timerRef.current = timer;
     handleChange(); // show the saved settings
 
@@ -121,24 +121,24 @@ export default function StretchTimer() {
   const sizeClass = digits > 4 ? ' is-long' : digits > 3 ? ' is-mid' : '';
 
   return (
-    <div className="stretch-timer">
-      <section className="stretch-stage" aria-label="Timer">
-        <div className="stretch-sun" ref={sunRef} style={{ transform: sunPosition(1) }} aria-hidden="true" />
+    <div className="repeat-timer">
+      <section className="repeat-stage" aria-label="Timer">
+        <div className="repeat-sun" ref={sunRef} style={{ transform: sunPosition(1) }} aria-hidden="true" />
 
-        <div className="stretch-dial">
+        <div className="repeat-dial">
           <button
             type="button"
-            className="stretch-step"
+            className="repeat-step"
             aria-label="5 seconds less"
             disabled={secs <= MIN_SECS}
             {...stepHandlers(-STEP_SECS)}
           >
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12h16" /></svg>
           </button>
-          <div className={`stretch-number${sizeClass}`} role="timer">{formatClock(clock.shown)}</div>
+          <div className={`repeat-number${sizeClass}`} role="timer">{formatClock(clock.shown)}</div>
           <button
             type="button"
-            className="stretch-step"
+            className="repeat-step"
             aria-label="5 seconds more"
             disabled={secs >= MAX_SECS}
             {...stepHandlers(STEP_SECS)}
@@ -147,25 +147,25 @@ export default function StretchTimer() {
           </button>
         </div>
 
-        <div className="stretch-status">
-          <p className="stretch-every" aria-live="polite">Repeats every {formatDuration(secs)}</p>
-          <p className="stretch-round">{running ? `Round ${clock.round}` : note}</p>
+        <div className="repeat-status">
+          <p className="repeat-every" aria-live="polite">Repeats every {formatDuration(secs)}</p>
+          <p className="repeat-round">{running ? `Round ${clock.round}` : note}</p>
         </div>
 
         <button
           type="button"
-          className="stretch-go"
+          className="repeat-go"
           onClick={() => (running ? timerRef.current?.stop() : timerRef.current?.start())}
         >
           {running ? 'Stop' : 'Start'}
         </button>
       </section>
 
-      <fieldset className="stretch-sounds">
+      <fieldset className="repeat-sounds">
         <legend>Tap a sound to hear it</legend>
-        <div className="stretch-sound-list">
+        <div className="repeat-sound-list">
           {Object.entries(SOUNDS).map(([id, { name }]) => (
-            <label key={id} className={`stretch-sound${sound === id ? ' is-selected' : ''}`}>
+            <label key={id} className={`repeat-sound${sound === id ? ' is-selected' : ''}`}>
               {/* onClick, not onChange, so tapping the selected sound plays it again. */}
               <input
                 type="radio"
@@ -184,7 +184,7 @@ export default function StretchTimer() {
         </div>
       </fieldset>
 
-      <label className="stretch-volume">
+      <label className="repeat-volume">
         Volume
         <input
           ref={volumeRef}

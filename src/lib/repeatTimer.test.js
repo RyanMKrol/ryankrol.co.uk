@@ -1,6 +1,6 @@
 import {
   DEFAULT_SETTINGS, SOUNDS, clampSecs, formatClock, formatDuration, formatRoundsDone, parseSettings, volumeToGain,
-} from './stretchTimer';
+} from './repeatTimer';
 
 test('clampSecs snaps to five second steps within 5 seconds and 10 minutes', () => {
   expect(clampSecs(32)).toBe(30);
