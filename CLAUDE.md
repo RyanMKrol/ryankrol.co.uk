@@ -342,21 +342,17 @@ directly (not the deprecated `next lint`).
 
 ## Deploying
 
-**Vercel's Git integration is disconnected — pushing to `main` no longer deploys anything,
-automatically or otherwise.** (Disconnected 2026-07-03: the autonomous redesign loop was pushing a
-commit roughly every few minutes, and even a Vercel deployment that gets immediately cancelled via
-`vercel.json`'s `ignoreCommand` still counts as a full deployment against Hobby's quota — 100/day,
-100/hour, 60/5min — so cancelling wasn't enough; the Git connection itself had to come off.
-`ignoreCommand` is still left in `vercel.json` as a belt-and-suspenders safeguard for whenever Git
-gets reconnected, but it's not doing anything on its own right now.)
-
-To actually ship a change to production:
+**Vercel's Git integration is connected, but a push only deploys when its latest commit message
+contains `[deploy]`.** `vercel.json`'s `ignoreCommand` cancels every other build. So either put
+`[deploy]` in the commit (or PR merge commit) message that lands on `main`, or deploy by hand:
 
 ```sh
 vercel --prod      # deploys the current local working tree directly, no Git integration needed
 ```
 
-(`vercel git connect` reverses the disconnect if you ever want auto-deploy-on-push back.)
+(History: Git was disconnected 2026-07-03, because the autonomous loop pushed every few minutes and
+even cancelled builds count against Hobby's quota of 100/day, 100/hour, 60/5min. It has since been
+reconnected, so frequent pushes use up that quota again.)
 
 **Convention — any session that changes what ships (`src/`, `public/`, etc.) is responsible for
 triggering a deploy when that body of work is actually done, whether or not it went through the
@@ -370,8 +366,8 @@ harness:**
   shipping what it built, not leaving it stranded on `main`.
 - **Outside the harness** (an interactive Claude Code session, whether or not `.harness/` is
   involved): if you've pushed a change to `main` that affects the live site and you're at a natural
-  stopping point (not mid-way through a larger piece of work the user is about to continue), run
-  `vercel --prod` yourself before ending the session, or tell the user a deploy is needed and how to
+  stopping point (not mid-way through a larger piece of work the user is about to continue) and the
+  commit didn't carry `[deploy]`, run `vercel --prod` yourself before ending the session, or tell the user a deploy is needed and how to
   trigger one. Don't assume "I pushed it" means "it's live" anymore — this path never touches the
   harness's own exhaustion-triggered deploy, since nothing here runs `loop.sh`.
 
