@@ -1,8 +1,8 @@
-import { createStretchTimer } from './stretchTimerEngine';
+import { createRepeatTimer } from './repeatTimerEngine';
 
 let time;
 let timer;
-const create = () => { timer = createStretchTimer({ now: () => time }); return timer; };
+const create = () => { timer = createRepeatTimer({ now: () => time }); return timer; };
 
 // Just enough Web Audio to see when chimes are scheduled. Its clock runs 100s behind `time`.
 function installAudio() {
@@ -62,7 +62,7 @@ test('changing the length mid-round keeps the time already spent', async () => {
 });
 
 test('stops changing at the limits', () => {
-  localStorage.setItem('stretch-timer', '{"secs":10}');
+  localStorage.setItem('repeat-timer', '{"secs":10}');
   create();
   expect(timer.changeSecs(-5)).toBe(true);
   expect(timer.changeSecs(-5)).toBe(false);

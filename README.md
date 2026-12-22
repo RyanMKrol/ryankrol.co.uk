@@ -1,6 +1,6 @@
 # ryankrol.co.uk
 
-A personal website built with Next.js featuring reviews for books, movies, TV shows, albums, and perfumes, a vinyl collection, workout tracking via the Hevy API, and a small tools section (`/tools`, starting with a repeating stretch timer that runs entirely in the browser).
+A personal website built with Next.js featuring reviews for books, movies, TV shows, albums, and perfumes, a vinyl collection, workout tracking via the Hevy API, and a small tools section (`/tools`, starting with a repeat timer that runs entirely in the browser).
 
 ## Tech Stack
 

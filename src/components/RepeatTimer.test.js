@@ -1,11 +1,11 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import StretchTimer from './StretchTimer';
+import RepeatTimer from './RepeatTimer';
 
 beforeEach(() => localStorage.clear());
 
 test('shows the saved length and changes it with the plus and minus buttons', () => {
-  localStorage.setItem('stretch-timer', '{"secs":60}');
-  render(<StretchTimer />);
+  localStorage.setItem('repeat-timer', '{"secs":60}');
+  render(<RepeatTimer />);
   expect(screen.getByRole('timer')).toHaveTextContent('1:00');
   fireEvent.click(screen.getByLabelText('5 seconds more'));
   expect(screen.getByRole('timer')).toHaveTextContent('1:05');
@@ -15,7 +15,7 @@ test('shows the saved length and changes it with the plus and minus buttons', ()
 });
 
 test('starts and stops from the button and the space bar', async () => {
-  render(<StretchTimer />);
+  render(<RepeatTimer />);
   await act(async () => { fireEvent.click(screen.getByText('Start')); });
   expect(screen.getByText('Round 1')).toBeInTheDocument();
   await act(async () => { fireEvent.keyDown(document.body, { code: 'Space' }); });
@@ -23,15 +23,15 @@ test('starts and stops from the button and the space bar', async () => {
 });
 
 test('selecting a sound marks it and remembers it', () => {
-  render(<StretchTimer />);
+  render(<RepeatTimer />);
   fireEvent.click(screen.getByLabelText('Triple tap'));
   expect(screen.getByLabelText('Triple tap')).toBeChecked();
-  expect(JSON.parse(localStorage.getItem('stretch-timer')).sound).toBe('tap');
+  expect(JSON.parse(localStorage.getItem('repeat-timer')).sound).toBe('tap');
 });
 
 test('holding plus keeps stepping without an extra step on release', () => {
   jest.useFakeTimers();
-  render(<StretchTimer />);
+  render(<RepeatTimer />);
   const plus = screen.getByLabelText('5 seconds more');
   fireEvent.pointerDown(plus);
   act(() => { jest.advanceTimersByTime(450 + 130 * 3 + 10); });

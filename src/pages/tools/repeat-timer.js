@@ -1,18 +1,18 @@
 import Head from 'next/head';
 import Link from 'next/link';
-import StretchTimer from '../../components/StretchTimer';
+import RepeatTimer from '../../components/RepeatTimer';
 
-export default function StretchTimerPage() {
+export default function RepeatTimerPage() {
   return (
     <>
       <Head>
-        <title>Stretch timer - ryankrol.co.uk</title>
+        <title>Repeat timer - ryankrol.co.uk</title>
       </Head>
 
       <div className="container tool-page">
         <Link href="/tools" className="tool-back-link">← tools</Link>
-        <h1 className="page-title">stretch timer</h1>
-        <StretchTimer />
+        <h1 className="page-title">repeat timer</h1>
+        <RepeatTimer />
       </div>
     </>
   );
