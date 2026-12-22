@@ -33,6 +33,13 @@
   --accent-perfumes: #7A5AF8;
   --accent-projects: #2FA96B;
   --accent-hot-takes: #C1443B;
+  --accent-tools: #1B7FBF;
+
+  /* Stretch timer (/tools/stretch-timer) */
+  --stretch-sky: #FFE6DA;
+  --stretch-sun: #FF9C7D;
+  --stretch-fill: var(--color-ink);
+  --stretch-on-fill: #FFFFFF;
 
   /* Perfume pip meter */
   --pip-filled: #7A5AF8;
@@ -706,6 +713,12 @@ html.matrix-active {
   --input-bg: rgba(0, 8, 0, 0.9);
   --input-focus-shadow: 0 0 5px rgba(0, 255, 65, 0.4);
 
+  /* Stretch timer */
+  --stretch-sky: rgba(0, 12, 0, 0.75);
+  --stretch-sun: rgba(0, 255, 65, 0.18);
+  --stretch-fill: #00ff41;
+  --stretch-on-fill: #001a00;
+
   /* Project tags */
   --color-tag-bg: rgba(0, 255, 65, 0.1);
 
@@ -1145,6 +1158,14 @@ a:hover {
 
 .collection-nav-pills > a {
   flex-shrink: 0;
+}
+
+/* Slimmer pills so the whole row still fits on small laptops and landscape tablets. */
+@media (max-width: 1140px) {
+  .collection-nav-pills .collection-pill {
+    padding-left: 0.8rem;
+    padding-right: 0.8rem;
+  }
 }
 
 .nav-menu-toggle {
@@ -4136,3 +4157,291 @@ body::before {
   100% { transform: scale(1); }
 }
 
+/* ===== Tools (/tools) ===== */
+
+.tools-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+}
+
+.tool-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.5rem;
+  border: var(--border-width) solid var(--color-text);
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.tool-card-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.4rem;
+  line-height: 1.2;
+}
+
+.tool-card-description {
+  color: var(--color-text-secondary);
+  line-height: 1.4;
+}
+
+.tool-card-open {
+  margin-top: auto;
+  padding-top: 0.75rem;
+  font-weight: 700;
+}
+
+.tool-card:hover .tool-card-open {
+  text-decoration: underline;
+}
+
+.tool-card:focus-visible,
+.tool-back-link:focus-visible {
+  outline: 3px solid var(--color-text);
+  outline-offset: 3px;
+}
+
+.tool-page {
+  max-width: 940px;
+}
+
+.tool-back-link {
+  display: inline-block;
+  margin-bottom: 0.5rem;
+  color: var(--color-text-secondary);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.tool-back-link:hover {
+  text-decoration: underline;
+}
+
+/* ===== Stretch timer ===== */
+
+.stretch-timer {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin-top: 1.25rem;
+  color: var(--color-text);
+  text-align: center;
+}
+
+.stretch-timer button,
+.stretch-timer input {
+  font: inherit;
+  color: inherit;
+}
+
+.stretch-timer button {
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.stretch-timer :focus-visible {
+  outline: 3px solid var(--color-text);
+  outline-offset: 3px;
+}
+
+/* isolation keeps the sun's negative z-index inside the stage. */
+.stretch-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  min-height: min(62vh, 600px);
+  padding: 1.5rem 1rem;
+  border: var(--border-width) solid var(--color-text);
+  border-radius: var(--radius-card);
+  background: var(--stretch-sky);
+}
+
+.stretch-sun {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: -15%;
+  right: -15%;
+  height: 130%;
+  border-radius: 50% 50% 0 0 / 6rem 6rem 0 0;
+  background: var(--stretch-sun);
+  will-change: transform;
+}
+
+.stretch-dial {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) 64px;
+  align-items: center;
+  width: 100%;
+  max-width: 780px;
+}
+
+.stretch-number {
+  font-family: var(--font-display);
+  font-size: min(34vw, 38vh, 280px);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.stretch-number.is-mid {
+  font-size: min(18vw, 34vh, 220px);
+}
+
+.stretch-number.is-long {
+  font-size: min(13.5vw, 30vh, 180px);
+}
+
+.stretch-step {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border: var(--border-width) solid currentColor;
+  border-radius: 50%;
+  background: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.stretch-step svg {
+  width: 26px;
+  height: 26px;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.stretch-step:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.stretch-every {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.stretch-round {
+  min-height: 1.6em;
+}
+
+.stretch-timer .stretch-go {
+  width: min(100%, 320px);
+  min-height: 72px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--stretch-fill);
+  color: var(--stretch-on-fill);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.stretch-go:active {
+  transform: scale(0.98);
+}
+
+.stretch-sounds {
+  min-width: 0;
+  border: 0;
+}
+
+.stretch-sounds legend {
+  margin: 0 auto 0.6rem;
+  font-weight: 700;
+}
+
+.stretch-sound-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.stretch-sound {
+  position: relative;
+  flex: 0 1 calc((100% - 1rem) / 3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 52px;
+  padding: 0.4rem 0.5rem;
+  border: var(--border-width) solid var(--color-text);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  line-height: 1.15;
+  cursor: pointer;
+}
+
+.stretch-sound input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.stretch-sound svg {
+  flex: none;
+  width: 13px;
+  height: 14px;
+  fill: currentColor;
+}
+
+.stretch-sound.is-selected {
+  background: var(--stretch-fill);
+  color: var(--stretch-on-fill);
+  font-weight: 700;
+}
+
+.stretch-sound:has(:focus-visible) {
+  outline: 3px solid var(--color-text);
+  outline-offset: 3px;
+}
+
+.stretch-volume {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  font-weight: 700;
+}
+
+.stretch-volume input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  margin: 0;
+  accent-color: var(--stretch-fill);
+  cursor: pointer;
+}
+
+@media (max-width: 560px) {
+  .stretch-sound {
+    flex-basis: calc((100% - 0.5rem) / 2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stretch-go:active {
+    transform: none;
+  }
+}

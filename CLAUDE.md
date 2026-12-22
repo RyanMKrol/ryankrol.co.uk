@@ -64,7 +64,7 @@ Before any commit: `git status` and confirm no `.env*`, no credentials are stage
 
 ## What this project is
 
-A personal website with five content areas, all served from the Next.js **pages router**:
+A personal website with six content areas, all served from the Next.js **pages router**:
 
 - **Reviews** — `movies`, `tv`, `books`, `albums`, `perfumes`: rated with written thoughts,
   stored in DynamoDB. Each type has a public list view + a password-gated add/edit/delete flow.
@@ -76,6 +76,8 @@ A personal website with five content areas, all served from the Next.js **pages 
   **Hevy API** and mirrored into DynamoDB (`Workouts` + `Exercises` tables) with computed
   metrics (volume, estimated 1RM, etc.).
 - **Projects** — GitHub repos for the owner, fetched live.
+- **Tools** — small self-contained tools the owner uses, each on its own page behind a card on
+  `/tools`. The first is a stretch timer. They run entirely in the browser (no API, no DynamoDB).
 
 The default look is the **"Collection" design system** — a light, cream/paper aesthetic
 (`--color-bg: #FBF7EF`) with warm ink text, defined entirely as CSS custom properties in
@@ -130,6 +132,8 @@ src/lib (the data layer)
 | `src/pages/projects/index.js` | GitHub repo cards (stars/forks/last-push/topics), with client-side search (name + description) and multi-select OR tag filtering over the already-fetched repo list; the tag-filter pill row is frequency-ranked (most-tagged topic first) and capped at 12 by default with a `+N more`/`show less` toggle, keeping any currently-selected tag visible even while collapsed |
 | `src/pages/vinyl/{index,add}.js` | Vinyl list (grouped by artist surname) + gated add form |
 | `src/pages/vinyl/edit.js`, `src/pages/vinyl/edit/[id].js` | Vinyl edit flow (list of records, then a per-record form): title, artist and an optional cover image URL, saved via `POST /api/vinyl/update`. No delete path |
+| `src/pages/tools/index.js` | Card grid linking to each tool, driven by the `TOOLS` list in `src/lib/tools.js`. To add a tool: build `src/pages/tools/<slug>.js`, then add its entry to `TOOLS` |
+| `src/pages/tools/stretch-timer.js` | Repeating stretch timer page (renders `StretchTimer`). Settings (length, sound, volume) are kept in `localStorage('stretch-timer')`, so per browser |
 | `src/pages/hot-takes/{index,add}.js` | Full newest-first bulleted list of hot takes (no cover art/rating) + gated add form |
 | `src/pages/reviews/<type>/index.js` | Public list view for a review type (sort by date/title/score) |
 | `src/pages/reviews/<type>/add.js` | Gated add form → POST add API |
@@ -164,6 +168,9 @@ src/lib (the data layer)
 | `src/lib/workoutBackfill.js` | Background fetch of missing workouts from Hevy → DynamoDB (on cache miss) |
 | `src/lib/pagination.js` | Pure pagination math (page slicing/bounds) shared by `Pagination` and the paginated pages |
 | `src/lib/scrollFade.js` | Pure function — decides whether the header nav pill row's right-edge fade mask should show (overflow + not scrolled to end), used by `Header.js` |
+| `src/lib/tools.js` | `TOOLS` (slug, name, description of every tool on `/tools`) + `toolHref(tool)` |
+| `src/lib/stretchTimer.js` | Pure stretch timer logic: limits, `parseSettings`, clock/duration wording, volume curve, and the `SOUNDS` note definitions |
+| `src/lib/stretchTimerEngine.js` | `createStretchTimer({ onChange, now })`: the countdown, Web Audio sounds and screen wake lock, independent of React. Chimes are queued up to 4 minutes ahead on the audio clock so they stay on time in a background tab; anything that changes the timing must clear and refill that queue. `dispose()` silences it when the page is left |
 | `src/lib/perfumes.js` | Validators (`validatePerfumeRating`, `validateLongevity`, `validateProjection`, `validateSeasons`, `validateApplicationSpots`, `validateFragranticaUrl`) + `perfumeId` — shared by the perfume API routes. Also `SEASONS` / `TIMES_OF_DAY`, `splitSeasons(seasons)` (splits the stored array into `{ seasons, timesOfDay }`, each in a fixed order) and `hasTimeOfDay(seasons)` (at least one of Day/Night), used by the form, the card and the add/update routes |
 | `src/components/*` | Presentational components (see below) |
 | `src/components/perfumeVariants/Variant6Hybrid.js` | The perfume review card, used directly by `src/pages/reviews/perfumes/index.js` (bypasses `ReviewCard`) |
@@ -190,7 +197,8 @@ CSS-only, generalizes the home-sparkline tooltip idiom), `TopOfMind` (home 'Top 
 fixed 3-line clamp + 'See more' toggle, sized to match `TopOfMindSkeleton`), `HomeSkeleton`
 (the per-section home loading placeholders: structural skeletons that render the real content's
 own classes with invisible placeholder text, so skeleton and content heights match by
-construction; verified by `scripts/skeleton-shift-check.mjs`), `MatrixLayout` / `MatrixRain` /
+construction; verified by `scripts/skeleton-shift-check.mjs`), `StretchTimer` (the `/tools/stretch-timer` UI; the
+sun is moved per animation frame through a ref, not React state), `MatrixLayout` / `MatrixRain` /
 `CRTOverlay` (the easter egg — `MatrixLayout` just switches these on/off via the `active` prop, no
 other chrome).
 
@@ -334,21 +342,17 @@ directly (not the deprecated `next lint`).
 
 ## Deploying
 
-**Vercel's Git integration is disconnected — pushing to `main` no longer deploys anything,
-automatically or otherwise.** (Disconnected 2026-07-03: the autonomous redesign loop was pushing a
-commit roughly every few minutes, and even a Vercel deployment that gets immediately cancelled via
-`vercel.json`'s `ignoreCommand` still counts as a full deployment against Hobby's quota — 100/day,
-100/hour, 60/5min — so cancelling wasn't enough; the Git connection itself had to come off.
-`ignoreCommand` is still left in `vercel.json` as a belt-and-suspenders safeguard for whenever Git
-gets reconnected, but it's not doing anything on its own right now.)
-
-To actually ship a change to production:
+**Vercel's Git integration is connected, but a push only deploys when its latest commit message
+contains `[deploy]`.** `vercel.json`'s `ignoreCommand` cancels every other build. So either put
+`[deploy]` in the commit (or PR merge commit) message that lands on `main`, or deploy by hand:
 
 ```sh
 vercel --prod      # deploys the current local working tree directly, no Git integration needed
 ```
 
-(`vercel git connect` reverses the disconnect if you ever want auto-deploy-on-push back.)
+(History: Git was disconnected 2026-07-03, because the autonomous loop pushed every few minutes and
+even cancelled builds count against Hobby's quota of 100/day, 100/hour, 60/5min. It has since been
+reconnected, so frequent pushes use up that quota again.)
 
 **Convention — any session that changes what ships (`src/`, `public/`, etc.) is responsible for
 triggering a deploy when that body of work is actually done, whether or not it went through the
@@ -362,8 +366,8 @@ harness:**
   shipping what it built, not leaving it stranded on `main`.
 - **Outside the harness** (an interactive Claude Code session, whether or not `.harness/` is
   involved): if you've pushed a change to `main` that affects the live site and you're at a natural
-  stopping point (not mid-way through a larger piece of work the user is about to continue), run
-  `vercel --prod` yourself before ending the session, or tell the user a deploy is needed and how to
+  stopping point (not mid-way through a larger piece of work the user is about to continue) and the
+  commit didn't carry `[deploy]`, run `vercel --prod` yourself before ending the session, or tell the user a deploy is needed and how to
   trigger one. Don't assume "I pushed it" means "it's live" anymore — this path never touches the
   harness's own exhaustion-triggered deploy, since nothing here runs `loop.sh`.
 

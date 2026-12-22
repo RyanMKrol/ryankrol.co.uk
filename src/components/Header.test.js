@@ -20,7 +20,7 @@ test('renders every nav section as a link to its route', () => {
     ['books', '/reviews/books'], ['movies', '/reviews/movies'], ['tv', '/reviews/tv'],
     ['albums', '/reviews/albums'], ['perfumes', '/reviews/perfumes'], ['vinyl', '/vinyl'],
     ['workouts', '/workouts'], ['projects', '/projects'],
-    ['hot takes', '/hot-takes'],
+    ['hot takes', '/hot-takes'], ['tools', '/tools'],
   ];
   for (const [label, href] of expected) {
     expect(screen.getByText(label).closest('a')).toHaveAttribute('href', href);
