@@ -5,6 +5,7 @@ import TmdbSearch from '../../../components/TmdbSearch';
 import MarkdownEditor from '../../../components/MarkdownEditor';
 import Markdown from '../../../components/Markdown';
 import PriorReviewNote from '../../../components/PriorReviewNote';
+import HiddenUsername from '../../../components/HiddenUsername';
 import { usePriorReviews } from '../../../hooks/usePriorReviews';
 
 export default function AddMovieReview() {
@@ -157,6 +158,7 @@ export default function AddMovieReview() {
 
           <div className="collection-form-group">
             <label className="collection-form-label" htmlFor="password">Password</label>
+            <HiddenUsername />
             <input
               type="password"
               id="password"

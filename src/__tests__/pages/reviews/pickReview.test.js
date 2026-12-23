@@ -59,7 +59,15 @@ it('fixes a saved season but lets a blank one be filled in', async () => {
   render(<EditTVReview />);
   await waitFor(() => expect(review()).toHaveValue('Pretty great'));
   expect(screen.getByLabelText(/Watched up to season/)).toBeEnabled();
-  expect(screen.getByLabelText(/Watched up to season/)).toHaveAttribute('data-lpignore', 'true');
+});
+
+it('gives LastPass a hidden username field, so it leaves the season box alone', async () => {
+  mockId = 's2';
+  render(<EditTVReview />);
+  await waitFor(() => expect(review()).toHaveValue('Drags on'));
+  const decoy = screen.getByLabelText('Password').previousElementSibling;
+  expect(decoy).toHaveAttribute('autocomplete', 'username');
+  expect(decoy).not.toBeVisible();
 });
 
 it('shows no picker for a title with one review', async () => {

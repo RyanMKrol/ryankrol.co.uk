@@ -5,6 +5,7 @@ import StarRating from '../../../../components/StarRating';
 import MetadataBackfillModal from '../../../../components/MetadataBackfillModal';
 import MarkdownEditor from '../../../../components/MarkdownEditor';
 import Markdown from '../../../../components/Markdown';
+import HiddenUsername from '../../../../components/HiddenUsername';
 import { reviewsOfSameTitle } from '../../../../lib/reviewGroups';
 import { tmdbPosterUrl } from '../../../../lib/tmdb';
 
@@ -309,6 +310,7 @@ export default function EditMovieReview() {
 
           <div className="collection-form-group">
             <label className="collection-form-label" htmlFor="password">Password</label>
+            <HiddenUsername />
             <input
               type="password"
               id="password"

@@ -4,6 +4,7 @@ import StarRating from '../../../components/StarRating';
 import BookSearch from '../../../components/BookSearch';
 import MarkdownEditor from '../../../components/MarkdownEditor';
 import Markdown from '../../../components/Markdown';
+import HiddenUsername from '../../../components/HiddenUsername';
 
 export default function AddBookReview() {
   const [formData, setFormData] = useState({
@@ -168,6 +169,7 @@ export default function AddBookReview() {
 
           <div className="collection-form-group">
             <label className="collection-form-label" htmlFor="password">Password</label>
+            <HiddenUsername />
             <input
               type="password"
               id="password"

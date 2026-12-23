@@ -4,6 +4,7 @@ import StarRating from '../../../components/StarRating';
 import CoverImageField from '../../../components/CoverImageField';
 import MarkdownEditor from '../../../components/MarkdownEditor';
 import Markdown from '../../../components/Markdown';
+import HiddenUsername from '../../../components/HiddenUsername';
 
 export default function AddAlbumReview() {
   const router = useRouter();
@@ -138,6 +139,7 @@ export default function AddAlbumReview() {
 
           <div className="collection-form-group">
             <label className="collection-form-label" htmlFor="password">Password</label>
+            <HiddenUsername />
             <input
               type="password"
               id="password"

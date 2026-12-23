@@ -1,7 +1,4 @@
-/**
- * "Watched up to season" number field for the TV forms. Password managers take the last field
- * before a password for a username, so this one opts out of LastPass, 1Password and Bitwarden.
- */
+/** "Watched up to season" number field for the TV forms. */
 export default function SeasonInput({ value, onChange, disabled = false, hint }) {
   return (
     <div className="collection-form-group">
@@ -20,9 +17,6 @@ export default function SeasonInput({ value, onChange, disabled = false, hint })
         disabled={disabled}
         className="collection-form-input season-input"
         autoComplete="off"
-        data-lpignore="true"
-        data-1p-ignore="true"
-        data-bwignore="true"
       />
       {hint && <p className="season-input-hint">{hint}</p>}
     </div>

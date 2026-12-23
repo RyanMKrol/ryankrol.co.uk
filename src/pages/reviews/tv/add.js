@@ -6,6 +6,7 @@ import MarkdownEditor from '../../../components/MarkdownEditor';
 import Markdown from '../../../components/Markdown';
 import SeasonInput from '../../../components/SeasonInput';
 import PriorReviewNote from '../../../components/PriorReviewNote';
+import HiddenUsername from '../../../components/HiddenUsername';
 import { isSameTitle, suggestNextSeason } from '../../../lib/reviewGroups';
 import { usePriorReviews } from '../../../hooks/usePriorReviews';
 
@@ -167,6 +168,7 @@ export default function AddTVReview() {
 
           <div className="collection-form-group">
             <label className="collection-form-label" htmlFor="password">Password</label>
+            <HiddenUsername />
             <input
               type="password"
               id="password"
