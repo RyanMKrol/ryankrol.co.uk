@@ -3,13 +3,14 @@ import { PutCommand } from '@aws-sdk/lib-dynamodb';
 import { docClient } from '../../../../lib/dynamo';
 import { DYNAMO_TABLES } from '../../../../lib/constants';
 import { clearApiCache } from '../../../../lib/apiCache';
+import { parseWatchedUpTo } from '../../../../lib/reviewGroups';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ message: 'Method not allowed' });
   }
 
-  const { title, rating, gist, password, tmdbId, mediaType, posterPath, tmdbOverview, tmdbDate } = req.body;
+  const { title, rating, gist, password, tmdbId, mediaType, posterPath, tmdbOverview, tmdbDate, watchedUpTo } = req.body;
 
   // Verify password
   if (password !== process.env.RYANKROL_SITE_KEY) {
@@ -24,6 +25,11 @@ export default async function handler(req, res) {
   // Validate rating is between 0-5
   if (rating < 0 || rating > 5) {
     return res.status(400).json({ message: 'Rating must be between 0 and 5' });
+  }
+
+  const season = parseWatchedUpTo(watchedUpTo);
+  if (season.error) {
+    return res.status(400).json({ message: season.error });
   }
 
   try {
@@ -41,6 +47,7 @@ export default async function handler(req, res) {
       ...(posterPath !== undefined && { posterPath }),
       ...(tmdbOverview !== undefined && { tmdbOverview }),
       ...(tmdbDate !== undefined && { tmdbDate }),
+      ...(season.value && { watchedUpTo: season.value }),
     };
 
     const params = {

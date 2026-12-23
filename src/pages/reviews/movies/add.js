@@ -4,6 +4,8 @@ import StarRating from '../../../components/StarRating';
 import TmdbSearch from '../../../components/TmdbSearch';
 import MarkdownEditor from '../../../components/MarkdownEditor';
 import Markdown from '../../../components/Markdown';
+import PriorReviewNote from '../../../components/PriorReviewNote';
+import { usePriorReviews } from '../../../hooks/usePriorReviews';
 
 export default function AddMovieReview() {
   const [formData, setFormData] = useState({
@@ -18,6 +20,7 @@ export default function AddMovieReview() {
   const [messageType, setMessageType] = useState('');
   const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
   const router = useRouter();
+  const priorReviews = usePriorReviews('movies', tmdbMatch?.tmdbId);
 
   const handleInputChange = (e) => {
     setFormData({
@@ -115,6 +118,12 @@ export default function AddMovieReview() {
               mediaType="movie"
               query={formData.title}
               onSelect={setTmdbMatch}
+            />
+            <PriorReviewNote
+              reviews={priorReviews}
+              tmdbId={tmdbMatch?.tmdbId}
+              title={formData.title}
+              onUseTitle={(title) => setFormData((current) => ({ ...current, title }))}
             />
             {hasAttemptedSubmit && !tmdbMatch && (
               <p className="collection-form-message collection-form-message-error">

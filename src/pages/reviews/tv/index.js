@@ -5,6 +5,7 @@ import SearchInput from '../../../components/SearchInput';
 import SortButtons from '../../../components/SortButtons';
 import Pagination from '../../../components/Pagination';
 import { paginate } from '../../../lib/pagination';
+import { groupReviews } from '../../../lib/reviewGroups';
 import { assignGradients } from '../../../components/CoverTile';
 import MasonryColumns from '../../../components/MasonryColumns';
 import useResponsiveColumnCount from '../../../hooks/useResponsiveColumnCount';
@@ -57,7 +58,7 @@ export default function TV() {
         if (!response.ok) throw new Error('Failed to fetch TV shows');
         const data = await response.json();
 
-        setTvShows(data);
+        setTvShows(groupReviews(data));
       } catch (err) {
         setError(err.message);
       } finally {

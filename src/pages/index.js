@@ -8,6 +8,7 @@ import { StatBlockSkeleton, TileGridSkeleton, CardRowSkeleton, GymPanelStatsSkel
 import { tmdbPosterUrl } from '../lib/tmdb'
 import { formatReviewDate } from '../lib/dateFormat'
 import { isExpired } from '../lib/topOfMind'
+import { groupReviews } from '../lib/reviewGroups'
 import { formatCompactNumber } from '../lib/numberFormat'
 
 const WALL_KIND_HREF = {
@@ -65,8 +66,8 @@ export default function Home() {
       return response.json()
     }
 
-    fetchJson('/api/reviews/movies').then((data) => { setMovies(data || []); setMoviesLoading(false) })
-    fetchJson('/api/reviews/tv').then((data) => { setTv(data || []); setTvLoading(false) })
+    fetchJson('/api/reviews/movies').then((data) => { setMovies(groupReviews(data || [])); setMoviesLoading(false) })
+    fetchJson('/api/reviews/tv').then((data) => { setTv(groupReviews(data || [])); setTvLoading(false) })
     fetchJson('/api/reviews/books').then((data) => { setBooks(data || []); setBooksLoading(false) })
     fetchJson('/api/reviews/albums').then((data) => { setAlbums(data || []); setAlbumsLoading(false) })
     fetchJson('/api/vinyl').then((data) => {

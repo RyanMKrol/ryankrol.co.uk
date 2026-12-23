@@ -14,6 +14,7 @@ export default function EditTVReview() {
     title: '',
     rating: 0,
     gist: '',
+    watchedUpTo: '',
     password: ''
   });
   const [originalData, setOriginalData] = useState(null);
@@ -47,6 +48,7 @@ export default function EditTVReview() {
           title: tvShow.title,
           rating: tvShow.rating || 0,
           gist: tvShow.review_text || '',
+          watchedUpTo: tvShow.watchedUpTo ?? '',
           password: '',
           tmdbId: tvShow.tmdbId,
           mediaType: tvShow.mediaType,
@@ -264,6 +266,21 @@ export default function EditTVReview() {
                 style={{ maxWidth: '150px', marginTop: '0.75rem', borderRadius: 'var(--radius-cover)' }}
               />
             )}
+          </div>
+
+          <div className="collection-form-group">
+            <label className="collection-form-label" htmlFor="watchedUpTo">Watched up to season (optional)</label>
+            <input
+              type="number"
+              id="watchedUpTo"
+              name="watchedUpTo"
+              min="1"
+              max="100"
+              step="1"
+              value={formData.watchedUpTo}
+              onChange={handleInputChange}
+              className="collection-form-input season-input"
+            />
           </div>
 
           <div className="collection-form-group">

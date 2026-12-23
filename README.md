@@ -179,9 +179,17 @@ create and never regenerated.
   mediaType: "tv",
   posterPath: "/poster.jpg",
   tmdbOverview: "A workplace thriller",
-  tmdbDate: "2022-02-18"
+  tmdbDate: "2022-02-18",
+
+  // Optional: the last season watched when this review was written
+  watchedUpTo: 2
 }
 ```
+
+Reviewing a show again adds a second record, it doesn't replace the first. Records with the same
+`tmdbId` and the same title (ignoring case) are shown on one card, newest first. `watchedUpTo` means
+the review covers the whole show up to that season, not that season alone. Movies are grouped the
+same way, without the season.
 
 #### AlbumRatingsV3 Table
 Album reviews. The title, artist and optional cover image URL are typed by hand.
