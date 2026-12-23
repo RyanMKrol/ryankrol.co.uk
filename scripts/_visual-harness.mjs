@@ -90,7 +90,10 @@ const tv = [
   mkScreen('Andor', 5, '20-05-2026', { mediaType: 'tv', md: true }),
   mkScreen('Breaking Bad', 5, '01-01-2025', { mediaType: 'tv' }),
   mkScreen('The Bear', 4, '12-06-2026', { mediaType: 'tv', review_text: LONG_REVIEW }),
-  mkScreen('Fleabag', 5, '03-03-2026', { mediaType: 'tv' }),
+  // Reviewed twice, so the two share one card with a season label on each. tmdbId 201 is
+  // the first synthetic TMDB result, which the reviews-tv-add-again flow picks.
+  { ...mkScreen('Fleabag', 5, '03-03-2026', { mediaType: 'tv' }), tmdbId: 201, watchedUpTo: 2 },
+  { ...mkScreen('Fleabag', 4, '10-02-2025', { mediaType: 'tv' }), id: 'id-fleabag-earlier', tmdbId: 201, watchedUpTo: 1 },
   mkScreen('The Leftovers', 4, '28-08-2025', { mediaType: 'tv' }),
   mkScreen('Severance', 5, '15-04-2026', { mediaType: 'tv' }),
   mkScreen('Succession', 4, '07-10-2025', { mediaType: 'tv' }),
@@ -296,7 +299,7 @@ export const PAGES = [
   { name: 'hot-takes-edit', path: '/hot-takes/edit', waitFor: ['.review-edit-card'], description: 'Hot takes edit list — newest-first, each item linking to its detail edit page (T359).', covers: ['src/pages/hot-takes/edit.js', 'src/styles/globals.css'] },
   { name: 'hot-takes-edit-detail', path: '/hot-takes/edit/ht1', waitFor: ['.collection-form-card'], description: 'Hot take edit+delete detail page — MarkdownEditor pre-filled with the take, password field, update/delete actions (T359).', covers: ['src/pages/hot-takes/edit/[id].js', 'src/components/MarkdownEditor.js', 'src/styles/globals.css'] },
   { name: 'reviews-movies', path: '/reviews/movies', waitFor: ['.poster-banner-card'], description: 'Movie reviews — poster-banner cards (Markdown bodies render here).', covers: ['src/pages/reviews/movies/index.js', 'src/components/Markdown.js', ...REVIEW_COMMON] },
-  { name: 'reviews-tv', path: '/reviews/tv', waitFor: ['.poster-banner-card'], description: 'TV reviews — poster-banner cards.', covers: ['src/pages/reviews/tv/index.js', 'src/components/Markdown.js', ...REVIEW_COMMON] },
+  { name: 'reviews-tv', path: '/reviews/tv', waitFor: ['.poster-banner-card'], description: 'TV reviews: poster-banner cards. Fleabag has two reviews on one card, labelled watched up to season 2 and 1.', covers: ['src/pages/reviews/tv/index.js', 'src/components/Markdown.js', ...REVIEW_COMMON] },
   { name: 'reviews-books', path: '/reviews/books', waitFor: ['.spine-cover-card'], description: 'Book reviews — spine-cover cards (Markdown bodies render here).', covers: ['src/pages/reviews/books/index.js', 'src/components/Markdown.js', ...REVIEW_COMMON] },
   { name: 'reviews-albums', path: '/reviews/albums', waitFor: ['.square-cover-card'], description: 'Album reviews — square-cover cards (Markdown-inline track highlights render here).', covers: ['src/pages/reviews/albums/index.js', 'src/components/Markdown.js', ...REVIEW_COMMON] },
   { name: 'reviews-perfumes', path: '/reviews/perfumes', waitFor: ['.perfume-v6-card'], description: 'Perfume shelf — hybrid cards with pip rating, longevity/projection scales, season chips, ownership pill.', covers: ['src/pages/reviews/perfumes/index.js', 'src/components/perfumeVariants/**', 'src/components/PipMeter.js', 'src/components/PerfumeCharacteristics.js'] },
@@ -491,6 +494,20 @@ const expandableTextFlows = [
       if (await buttons.count() > 0) {
         await buttons.first().click();
       }
+    },
+  },
+  {
+    name: 'reviews-tv-add-again',
+    path: '/reviews/tv/add',
+    waitFor: ['.collection-form-card'],
+    flow: 'Type "Fleabag", search TMDB and select the first result, which already has two reviews.',
+    description: 'TV add form for a show reviewed before: the note lists both earlier reviews and the season field suggests 3.',
+    covers: ['src/pages/reviews/tv/add.js', 'src/components/PriorReviewNote.js', 'src/hooks/usePriorReviews.js', 'src/styles/globals.css'],
+    actions: async (page) => {
+      await page.fill('#title', 'Fleabag');
+      await page.click('.tmdb-search-btn');
+      await page.locator('.tmdb-select-btn').first().click();
+      await page.waitForSelector('.prior-review-note');
     },
   },
   {

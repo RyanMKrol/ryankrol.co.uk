@@ -165,3 +165,25 @@ describe('ReviewCard square-cover variant (inline mode)', () => {
     expect(screen.queryByRole('button', { name: 'Show less' })).not.toBeInTheDocument();
   });
 });
+
+describe('ReviewCard poster-banner variant with repeat reviews', () => {
+  const newest = { id: 's2', title: 'The Gentlemen', rating: 3, review_text: 'Drags on.', date: '23-12-2026', watchedUpTo: 2 };
+  const earlier = { id: 's1', title: 'The Gentlemen', rating: 4, review_text: 'Pretty great.', date: '25-04-2024', watchedUpTo: 1 };
+
+  it('shows both reviews under one title, newest first', () => {
+    render(<ReviewCard item={{ ...newest, earlierReviews: [earlier] }} type="tv" styleVariant="poster-banner" />);
+
+    expect(screen.getAllByRole('heading', { name: 'The Gentlemen' })).toHaveLength(1);
+    expect(screen.getAllByText(/watched up to season/).map((el) => el.textContent)).toEqual([
+      'watched up to season 2',
+      'watched up to season 1',
+    ]);
+    expect(screen.getByText('Drags on.')).toBeInTheDocument();
+    expect(screen.getByText('Pretty great.')).toBeInTheDocument();
+  });
+
+  it('shows no season label when none is saved', () => {
+    render(<ReviewCard item={{ ...newest, watchedUpTo: undefined }} type="tv" styleVariant="poster-banner" />);
+    expect(screen.queryByText(/watched up to/)).toBeNull();
+  });
+});

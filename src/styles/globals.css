@@ -218,6 +218,44 @@
   padding: 1rem 1.25rem 1.25rem;
 }
 
+.poster-banner-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* An earlier review of the same show or film, under the newest one */
+.poster-banner-entry + .poster-banner-entry {
+  margin-top: 0.5rem;
+  padding-top: 1rem;
+  border-top: var(--border-width) dashed var(--color-hairline-strong);
+}
+
+.poster-banner-season {
+  align-self: flex-start;
+  padding: 0.15rem 0.65rem;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--accent-tv) 10%, transparent);
+  color: var(--accent-tv);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.prior-review-note {
+  margin-top: 0.75rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--radius-cover);
+  background: var(--color-hairline);
+  color: var(--color-ink);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.collection-form-input.season-input {
+  width: 7rem;
+}
+
 .poster-banner-meta {
   display: flex;
   align-items: center;

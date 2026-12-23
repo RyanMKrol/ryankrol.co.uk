@@ -7,6 +7,7 @@ import Pagination from '../../../components/Pagination';
 import MasonryColumns from '../../../components/MasonryColumns';
 import useResponsiveColumnCount from '../../../hooks/useResponsiveColumnCount';
 import { paginate } from '../../../lib/pagination';
+import { groupReviews } from '../../../lib/reviewGroups';
 import { assignGradients } from '../../../components/CoverTile';
 
 const SORT_FIELDS = [
@@ -57,7 +58,7 @@ export default function Movies() {
         if (!response.ok) throw new Error('Failed to fetch movies');
         const data = await response.json();
 
-        setMovies(data);
+        setMovies(groupReviews(data));
       } catch (err) {
         setError(err.message);
       } finally {

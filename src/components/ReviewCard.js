@@ -117,37 +117,49 @@ function SpineCoverCard({ item, getTitle, getRating, getThoughts, gradient }) {
   );
 }
 
-function PosterBannerCard({ item, getTitle, getRating, getThoughts, formatReviewDate, gradient }) {
-  const fullThoughts = getThoughts();
-  const { displayText, truncated, expanded, toggle } = useExpandableText(fullThoughts, 260);
+function PosterBannerEntry({ review }) {
+  const { displayText, truncated, expanded, toggle } = useExpandableText(review.review_text || '', 260);
 
+  return (
+    <div className="poster-banner-entry">
+      {review.watchedUpTo && (
+        <span className="poster-banner-season">watched up to season {review.watchedUpTo}</span>
+      )}
+      <div className="poster-banner-meta">
+        <StarRating rating={review.rating || 0} readOnly />
+        {review.date && <span className="poster-banner-date">{formatReviewDate(review.date)}</span>}
+      </div>
+      {review.review_text && (
+        <div className="poster-banner-snippet">
+          <Markdown>{displayText}</Markdown>
+        </div>
+      )}
+      {truncated && (
+        <button
+          type="button"
+          className="review-expand-btn"
+          onClick={toggle}
+        >
+          {expanded ? 'Show less' : 'Read more'}
+        </button>
+      )}
+    </div>
+  );
+}
+
+function PosterBannerCard({ item, gradient }) {
   return (
     <div className="poster-banner-card">
       <div
         className="poster-banner"
-        style={{ background: gradient || gradientForKey(item.id || getTitle()) }}
+        style={{ background: gradient || gradientForKey(item.id || item.title) }}
       >
-        <h3 className="poster-banner-title">{getTitle()}</h3>
+        <h3 className="poster-banner-title">{item.title}</h3>
       </div>
       <div className="poster-banner-body">
-        <div className="poster-banner-meta">
-          <StarRating rating={getRating()} readOnly />
-          {item.date && <span className="poster-banner-date">{formatReviewDate(item.date)}</span>}
-        </div>
-        {fullThoughts && (
-          <div className="poster-banner-snippet">
-            <Markdown>{displayText}</Markdown>
-          </div>
-        )}
-        {truncated && (
-          <button
-            type="button"
-            className="review-expand-btn"
-            onClick={toggle}
-          >
-            {expanded ? 'Show less' : 'Read more'}
-          </button>
-        )}
+        {[item, ...(item.earlierReviews || [])].map((review, index) => (
+          <PosterBannerEntry key={review.id || index} review={review} />
+        ))}
       </div>
     </div>
   );
@@ -230,16 +242,7 @@ export default function ReviewCard({ item, type, isLast = false, styleVariant, g
   }
 
   if (styleVariant === 'poster-banner') {
-    return (
-      <PosterBannerCard
-        item={item}
-        getTitle={getTitle}
-        getRating={getRating}
-        getThoughts={getThoughts}
-        formatReviewDate={formatReviewDate}
-        gradient={gradient}
-      />
-    );
+    return <PosterBannerCard item={item} gradient={gradient} />;
   }
 
   return (
