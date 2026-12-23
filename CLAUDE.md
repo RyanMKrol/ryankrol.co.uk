@@ -159,7 +159,7 @@ src/lib (the data layer)
 | `src/lib/dynamo.js` | `docClient`, `paginatedScan`, `scanTable` (region hardcoded `us-east-2`) |
 | `src/lib/dateFormat.js` | `formatEnglishDate(date)` / `formatReviewDate(dateString)` — shared English-language date formatting (e.g. '17 May 2026'), for use by `ReviewCard.js` and the workouts list page (not wired in yet) |
 | `src/lib/numberFormat.js` | `formatCompactNumber(value)`: compact display formatting ('982k', '11.2k', '1.23m') used by the home gym panel's volume stats so big values always fit on one line (part of the zero-layout-shift guarantee) |
-| `src/lib/reviewGroups.js` | Repeat reviews of one show or film: `groupReviews` (one item per title, newest review plus `earlierReviews`), `isSameTitle` (same `tmdbId` AND same title), `parseWatchedUpTo` (season validation for the TV write routes), `suggestNextSeason` |
+| `src/lib/reviewGroups.js` | Repeat reviews of one show or film: `groupReviews` (one item per title, newest review plus `earlierReviews`), `isSameTitle` (same `tmdbId` AND same title), `parseWatchedUpTo` (season validation for the TV write routes), `reviewsOfSameTitle`, `suggestNextSeason` |
 | `src/lib/apiCache.js` | `withApiCache`, `generateCacheKey`, `clearApiCache`, `getCacheStats` |
 | `src/lib/rateLimit.js` | `checkRateLimit`, `getClientIp` — fixed-window rate limiter; **per-serverless-instance only**, does not coordinate across Vercel instances (same limitation as `apiCache.js`) |
 | `src/lib/tmdb.js` | `mapTmdbResult(raw, type)` normaliser + `tmdbPosterUrl(path)` helper |
@@ -194,7 +194,8 @@ mode), `PipMeter` (discrete-step meter, used for perfume longevity/projection), 
 `ProgrammeOverviewCharts` (chart.js), `TmdbSearch` / `BookSearch` (search
 widgets, see the cooldown convention below), `CoverImageField` (optional cover image URL input +
 preview on the album and vinyl forms, saved as `thumbnail`), `PriorReviewNote` (the "you've reviewed
-this before" note on the movie and TV add forms), `Tooltip` (small hover/focus-shown label bubble;
+this before" note on the movie and TV add forms), `ReviewPicker` (which review to edit, on the movie and
+TV edit forms), `SeasonInput` (the "watched up to season" field, opted out of password managers), `Tooltip` (small hover/focus-shown label bubble;
 CSS-only, generalizes the home-sparkline tooltip idiom), `TopOfMind` (home 'Top of mind' panel —
 fixed 3-line clamp + 'See more' toggle, sized to match `TopOfMindSkeleton`), `HomeSkeleton`
 (the per-section home loading placeholders: structural skeletons that render the real content's
@@ -223,7 +224,9 @@ Full workout/exercise schemas are in `README.md`; summary:
 
 **Repeat reviews (movies and TV):** reviewing something again adds a new record. The list pages and the
 home page pass the API data through `groupReviews`, so each title counts once, using its newest review
-for the rating, sorting and averages. The API routes and the edit pages still work on single records.
+for the rating, sorting and averages. The API routes still work on single
+records. The edit form saves one record too, and `ReviewPicker` on it switches between a title's reviews.
+On the edit form a TV review's season can be filled in while it is blank and is read-only once saved.
 The title is part of the match because separate series can share one TMDB entry (Spartacus does).
 "Newest" goes by `date`, not `editedDate`. Changing only `watchedUpTo` on an edit does not set `editedDate`.
 

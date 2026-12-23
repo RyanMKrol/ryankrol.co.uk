@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import ReviewCard from '../../../components/ReviewCard';
+import { groupReviews } from '../../../lib/reviewGroups';
 import MasonryColumns from '../../../components/MasonryColumns';
 import useResponsiveColumnCount from '../../../hooks/useResponsiveColumnCount';
 
@@ -18,7 +19,7 @@ export default function EditMovies() {
         const data = await response.json();
         
         // Sort by date (most recent first)
-        const sortedMovies = data.sort((a, b) => {
+        const sortedMovies = groupReviews(data).sort((a, b) => {
           const dateA = new Date(a.date.split('-').reverse().join('-'));
           const dateB = new Date(b.date.split('-').reverse().join('-'));
           return dateB - dateA;

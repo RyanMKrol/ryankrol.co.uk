@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
+import ReviewPicker from '../../../../components/ReviewPicker';
 import StarRating from '../../../../components/StarRating';
 import MetadataBackfillModal from '../../../../components/MetadataBackfillModal';
 import MarkdownEditor from '../../../../components/MarkdownEditor';
 import Markdown from '../../../../components/Markdown';
+import { reviewsOfSameTitle } from '../../../../lib/reviewGroups';
 import { tmdbPosterUrl } from '../../../../lib/tmdb';
 
 export default function EditMovieReview() {
@@ -17,6 +19,7 @@ export default function EditMovieReview() {
     password: ''
   });
   const [originalData, setOriginalData] = useState(null);
+  const [titleReviews, setTitleReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -24,13 +27,15 @@ export default function EditMovieReview() {
   const [messageType, setMessageType] = useState('');
 
   useEffect(() => {
-    if (!id) return;
+    if (!id) return undefined;
+    let cancelled = false;
     
     async function fetchMovieReview() {
       try {
         const response = await fetch('/api/reviews/movies');
         if (!response.ok) throw new Error('Failed to fetch movies');
         const movies = await response.json();
+        if (cancelled) return;
         
         // Decode the ID
         const decodedId = decodeURIComponent(id);
@@ -43,17 +48,19 @@ export default function EditMovieReview() {
         }
         
         setOriginalData(movie);
-        setFormData({
+        setTitleReviews(reviewsOfSameTitle(movies, movie));
+        setMessage('');
+        setFormData((current) => ({
           title: movie.title,
           rating: movie.rating || 0,
           gist: movie.review_text || '',
-          password: '',
+          password: current.password, // kept when switching between reviews
           tmdbId: movie.tmdbId,
           mediaType: movie.mediaType,
           posterPath: movie.posterPath,
           tmdbOverview: movie.tmdbOverview,
           tmdbDate: movie.tmdbDate
-        });
+        }));
       } catch (err) {
         setMessage('Error loading movie review');
         setMessageType('error');
@@ -63,7 +70,16 @@ export default function EditMovieReview() {
     }
 
     fetchMovieReview();
+    return () => { cancelled = true; };
   }, [id]);
+
+  const handlePickReview = (reviewId) => {
+    if (reviewId === originalData.id) return;
+    const hasChanges = formData.gist !== (originalData.review_text || '')
+      || formData.rating !== (originalData.rating || 0);
+    if (hasChanges && !confirm('Switch review? Your unsaved changes will be lost.')) return;
+    router.replace(`/reviews/movies/edit/${encodeURIComponent(reviewId)}`);
+  };
 
   const handleInputChange = (e) => {
     setFormData({
@@ -209,6 +225,8 @@ export default function EditMovieReview() {
         )}
 
         <form onSubmit={handleSubmit}>
+          <ReviewPicker reviews={titleReviews} currentId={originalData?.id} onPick={handlePickReview} />
+
           <div className="collection-form-group">
             <label className="collection-form-label" htmlFor="title">Title</label>
             <input

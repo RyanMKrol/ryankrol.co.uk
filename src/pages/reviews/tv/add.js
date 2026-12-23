@@ -4,6 +4,7 @@ import StarRating from '../../../components/StarRating';
 import TmdbSearch from '../../../components/TmdbSearch';
 import MarkdownEditor from '../../../components/MarkdownEditor';
 import Markdown from '../../../components/Markdown';
+import SeasonInput from '../../../components/SeasonInput';
 import PriorReviewNote from '../../../components/PriorReviewNote';
 import { isSameTitle, suggestNextSeason } from '../../../lib/reviewGroups';
 import { usePriorReviews } from '../../../hooks/usePriorReviews';
@@ -139,20 +140,7 @@ export default function AddTVReview() {
             )}
           </div>
 
-          <div className="collection-form-group">
-            <label className="collection-form-label" htmlFor="watchedUpTo">Watched up to season (optional)</label>
-            <input
-              type="number"
-              id="watchedUpTo"
-              name="watchedUpTo"
-              min="1"
-              max="100"
-              step="1"
-              value={watchedUpTo}
-              onChange={handleInputChange}
-              className="collection-form-input season-input"
-            />
-          </div>
+          <SeasonInput value={watchedUpTo} onChange={handleInputChange} />
 
           <div className="collection-form-group">
             <label className="collection-form-label">Rating</label>
