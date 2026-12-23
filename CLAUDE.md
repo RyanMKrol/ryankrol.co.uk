@@ -158,7 +158,7 @@ src/lib (the data layer)
 | `src/lib/hardcover.js` | `mapHardcoverResult(hit)` normaliser — maps Hardcover search hit.document to the common book-result shape with `source:'hardcover'`, coverUrl from image.url, ISBNs, year from release_year, genres as subjects, pages as pageCount |
 | `src/lib/dynamo.js` | `docClient`, `paginatedScan`, `scanTable` (region hardcoded `us-east-2`) |
 | `src/lib/dateFormat.js` | `formatEnglishDate(date)` / `formatReviewDate(dateString)` — shared English-language date formatting (e.g. '17 May 2026'), for use by `ReviewCard.js` and the workouts list page (not wired in yet) |
-| `src/lib/numberFormat.js` | `formatCompactNumber(value)`: compact display formatting ('982k', '11.2k', '1.23m') used by the home gym panel's volume stats so big values always fit on one line (part of the zero-layout-shift guarantee) |
+| `src/lib/numberFormat.js` | `formatCompactNumber(value)`: compact display formatting ('982k', '11.2k', '1.23m') used by the home gym panel's volume stats so big values always fit on one line (part of the zero-layout-shift guarantee). Also `formatOrdinal(n)` (1st, 2nd) for the film review timeline |
 | `src/lib/reviewGroups.js` | Repeat reviews of one show or film: `groupReviews` (one item per title, newest review plus `earlierReviews`), `isSameTitle` (same `tmdbId` AND same title), `parseWatchedUpTo` (season validation for the TV write routes), `reviewsOfSameTitle`, `suggestNextSeason` |
 | `src/lib/apiCache.js` | `withApiCache`, `generateCacheKey`, `clearApiCache`, `getCacheStats` |
 | `src/lib/rateLimit.js` | `checkRateLimit`, `getClientIp` — fixed-window rate limiter; **per-serverless-instance only**, does not coordinate across Vercel instances (same limitation as `apiCache.js`) |
@@ -228,6 +228,8 @@ for the rating, sorting and averages. The API routes still work on single
 records. The edit form saves one record too, and `ReviewPicker` on it switches between a title's reviews.
 On the edit form a TV review's season can be filled in while it is blank and is read-only once saved.
 The title is part of the match because separate series can share one TMDB entry (Spartacus does).
+On the card, TV reviews are told apart by their season label; films use a numbered timeline
+(`.review-timeline`, "2nd review", "1st review").
 "Newest" goes by `date`, not `editedDate`. Changing only `watchedUpTo` on an edit does not set `editedDate`.
 
 **Review field quirks to know:** the form field is `gist` for movies/tv, `overview` for books,

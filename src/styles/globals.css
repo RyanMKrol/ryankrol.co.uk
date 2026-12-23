@@ -231,6 +231,67 @@
   border-top: var(--border-width) dashed var(--color-hairline-strong);
 }
 
+/* Repeat reviews of a film: a vertical line with a dot per review, filled for the newest */
+.review-timeline {
+  position: relative;
+  gap: 1.4rem;
+  padding-left: 2.9rem;
+}
+
+.review-timeline .poster-banner-entry {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+/* The line runs from each dot to the next one, and to the end of the last review */
+.review-timeline .poster-banner-entry::before {
+  content: '';
+  position: absolute;
+  left: -1.45rem;
+  top: 0.7rem;
+  bottom: -2.1rem;
+  width: 3px;
+  background: color-mix(in srgb, var(--accent-movies) 25%, transparent);
+}
+
+.review-timeline .poster-banner-entry:last-child::before {
+  bottom: 0;
+}
+
+.review-timeline .poster-banner-entry::after {
+  content: '';
+  position: absolute;
+  left: calc(-1.45rem - 5.5px);
+  top: 0.35rem;
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border: 3px solid var(--accent-movies);
+  border-radius: 50%;
+  background: var(--color-card);
+}
+
+.review-timeline .poster-banner-entry:first-child::after {
+  background: var(--accent-movies);
+}
+
+.review-timeline-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 0.75rem;
+}
+
+.review-timeline-label {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--accent-movies);
+}
+
 .poster-banner-season {
   align-self: flex-start;
   padding: 0.15rem 0.65rem;
