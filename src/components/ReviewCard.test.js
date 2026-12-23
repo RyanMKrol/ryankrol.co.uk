@@ -182,6 +182,26 @@ describe('ReviewCard poster-banner variant with repeat reviews', () => {
     expect(screen.getByText('Pretty great.')).toBeInTheDocument();
   });
 
+  it('numbers repeat film reviews on a timeline, newest first', () => {
+    const film = { ...newest, watchedUpTo: undefined, earlierReviews: [{ ...earlier, watchedUpTo: undefined }] };
+    const { container } = render(<ReviewCard item={film} type="movie" styleVariant="poster-banner" />);
+
+    expect(container.querySelector('.review-timeline')).not.toBeNull();
+    expect(screen.getAllByText(/^\d\w\w review$/).map((el) => el.textContent)).toEqual(['2nd review', '1st review']);
+    expect(screen.getAllByText('23 December 2026')).toHaveLength(1);
+  });
+
+  it('leaves films with one review, and TV shows, off the timeline', () => {
+    const { container } = render(
+      <>
+        <ReviewCard item={{ ...newest, watchedUpTo: undefined }} type="movie" styleVariant="poster-banner" />
+        <ReviewCard item={{ ...newest, earlierReviews: [earlier] }} type="tv" styleVariant="poster-banner" />
+      </>
+    );
+    expect(container.querySelector('.review-timeline')).toBeNull();
+    expect(screen.queryByText(/^\d\w\w review$/)).toBeNull();
+  });
+
   it('shows no season label when none is saved', () => {
     render(<ReviewCard item={{ ...newest, watchedUpTo: undefined }} type="tv" styleVariant="poster-banner" />);
     expect(screen.queryByText(/watched up to/)).toBeNull();

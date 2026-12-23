@@ -1,4 +1,4 @@
-import { formatCompactNumber } from './numberFormat';
+import { formatCompactNumber, formatOrdinal } from './numberFormat';
 
 describe('formatCompactNumber', () => {
   it('returns null for null/undefined/NaN', () => {
@@ -30,3 +30,8 @@ describe('formatCompactNumber', () => {
     expect(formatCompactNumber(1500000)).toBe('1.5m');
   });
 });
+
+it.each([[1, '1st'], [2, '2nd'], [3, '3rd'], [4, '4th'], [11, '11th'], [12, '12th'], [13, '13th'], [21, '21st'], [112, '112th']])(
+  'formatOrdinal(%i) is %s',
+  (n, expected) => expect(formatOrdinal(n)).toBe(expected)
+);

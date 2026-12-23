@@ -3,6 +3,7 @@ import CoverTile, { gradientForKey } from './CoverTile';
 import StarRating from './StarRating';
 import Markdown from './Markdown';
 import { formatReviewDate } from '../lib/dateFormat';
+import { formatOrdinal } from '../lib/numberFormat';
 import { useExpandableText } from '../hooks/useExpandableText';
 
 function splitHighlights(highlights) {
@@ -117,17 +118,24 @@ function SpineCoverCard({ item, getTitle, getRating, getThoughts, gradient }) {
   );
 }
 
-function PosterBannerEntry({ review }) {
+// `label` ("2nd review") moves the date up beside it, for the film timeline.
+function PosterBannerEntry({ review, label }) {
   const { displayText, truncated, expanded, toggle } = useExpandableText(review.review_text || '', 260);
 
   return (
     <div className="poster-banner-entry">
+      {label && (
+        <div className="review-timeline-heading">
+          <span className="review-timeline-label">{label}</span>
+          {review.date && <span className="poster-banner-date">{formatReviewDate(review.date)}</span>}
+        </div>
+      )}
       {review.watchedUpTo && (
         <span className="poster-banner-season">watched up to season {review.watchedUpTo}</span>
       )}
       <div className="poster-banner-meta">
         <StarRating rating={review.rating || 0} readOnly />
-        {review.date && <span className="poster-banner-date">{formatReviewDate(review.date)}</span>}
+        {!label && review.date && <span className="poster-banner-date">{formatReviewDate(review.date)}</span>}
       </div>
       {review.review_text && (
         <div className="poster-banner-snippet">
@@ -147,7 +155,11 @@ function PosterBannerEntry({ review }) {
   );
 }
 
-function PosterBannerCard({ item, gradient }) {
+function PosterBannerCard({ item, type, gradient }) {
+  const reviews = [item, ...(item.earlierReviews || [])];
+  // Films have no seasons to tell repeat reviews apart, so they are numbered along a timeline.
+  const isTimeline = type === 'movie' && reviews.length > 1;
+
   return (
     <div className="poster-banner-card">
       <div
@@ -156,9 +168,13 @@ function PosterBannerCard({ item, gradient }) {
       >
         <h3 className="poster-banner-title">{item.title}</h3>
       </div>
-      <div className="poster-banner-body">
-        {[item, ...(item.earlierReviews || [])].map((review, index) => (
-          <PosterBannerEntry key={review.id || index} review={review} />
+      <div className={`poster-banner-body${isTimeline ? ' review-timeline' : ''}`}>
+        {reviews.map((review, index) => (
+          <PosterBannerEntry
+            key={review.id || index}
+            review={review}
+            label={isTimeline ? `${formatOrdinal(reviews.length - index)} review` : null}
+          />
         ))}
       </div>
     </div>
@@ -242,7 +258,7 @@ export default function ReviewCard({ item, type, isLast = false, styleVariant, g
   }
 
   if (styleVariant === 'poster-banner') {
-    return <PosterBannerCard item={item} gradient={gradient} />;
+    return <PosterBannerCard item={item} type={type} gradient={gradient} />;
   }
 
   return (

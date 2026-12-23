@@ -61,7 +61,10 @@ const LONG_REVIEW = 'An absolutely masterful piece of cinema. Every frame is com
 const movies = [
   mkScreen('Arrival', 5, '02-01-2026', { md: true }),
   mkScreen('The Batman', 3, '18-11-2025'),
+  // Reviewed three times, so it shows as a timeline.
   mkScreen('Dune', 4, '25-06-2026', { md: true }),
+  { ...mkScreen('Dune', 5, '03-04-2024', { review_text: LONG_REVIEW }), id: 'id-dune-2' },
+  { ...mkScreen('Dune', 3, '22-10-2021'), id: 'id-dune-1' },
   mkScreen('Everything Everywhere All At Once', 5, '02-07-2026', { review_text: LONG_REVIEW }),
   mkScreen('The Grand Budapest Hotel', 5, '14-03-2025'),
   mkScreen('Inception', 4, '30-09-2025'),

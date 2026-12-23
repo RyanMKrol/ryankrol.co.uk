@@ -15,3 +15,10 @@ export function formatCompactNumber(value) {
 function trimTrailingZero(numeric) {
   return numeric.replace(/\.?0+$/, '');
 }
+
+/** 1 -> '1st', 2 -> '2nd', 11 -> '11th', 22 -> '22nd'. */
+export function formatOrdinal(n) {
+  const teens = n % 100;
+  const suffix = teens >= 11 && teens <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th');
+  return `${n}${suffix}`;
+}
