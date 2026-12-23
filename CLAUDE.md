@@ -195,7 +195,8 @@ mode), `PipMeter` (discrete-step meter, used for perfume longevity/projection), 
 widgets, see the cooldown convention below), `CoverImageField` (optional cover image URL input +
 preview on the album and vinyl forms, saved as `thumbnail`), `PriorReviewNote` (the "you've reviewed
 this before" note on the movie and TV add forms), `ReviewPicker` (which review to edit, on the movie and
-TV edit forms), `SeasonInput` (the "watched up to season" field, opted out of password managers), `Tooltip` (small hover/focus-shown label bubble;
+TV edit forms), `SeasonInput` (the "watched up to season" field), `HiddenUsername` (goes directly before the password input on any form
+with other text fields, or LastPass treats the last one as the username; `data-lpignore` does not stop it), `Tooltip` (small hover/focus-shown label bubble;
 CSS-only, generalizes the home-sparkline tooltip idiom), `TopOfMind` (home 'Top of mind' panel —
 fixed 3-line clamp + 'See more' toggle, sized to match `TopOfMindSkeleton`), `HomeSkeleton`
 (the per-section home loading placeholders: structural skeletons that render the real content's
@@ -251,7 +252,7 @@ The reviews are an almost mechanical pattern. To add a new type (e.g. `perfumes`
      item if the key changed, then `PutCommand`; `clearApiCache('api-<type>')`. (Albums instead
      use `UpdateCommand` in place — either is fine; match whichever key model you chose.)
    - `delete.js` — gate; `DeleteCommand` by key; `clearApiCache('api-<type>')`.
-3. **Pages** under `src/pages/reviews/<type>/`: `index.js` (fetch + sort + `ReviewCard` grid),
+3. **Pages** under `src/pages/reviews/<type>/` (put `HiddenUsername` before each password input): `index.js` (fetch + sort + `ReviewCard` grid),
    `add.js` (form → add API), `edit.js` (list with edit links), `edit/[id].js` (detail form →
    update/delete; `[id]` is the URL-encoded title).
 4. **Link it** from the home grid in `src/pages/index.js`.

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/router';
 import Head from 'next/head';
 import CoverImageField from '../../components/CoverImageField';
+import HiddenUsername from '../../components/HiddenUsername';
 
 export default function AddVinyl() {
   const router = useRouter();
@@ -109,6 +110,7 @@ export default function AddVinyl() {
 
             <div className="collection-form-group">
               <label className="collection-form-label" htmlFor="password">Password *</label>
+              <HiddenUsername />
               <input
                 type="password"
                 id="password"

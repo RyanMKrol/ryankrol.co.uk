@@ -4,6 +4,7 @@ import PipMeter from '../../../components/PipMeter';
 import { LongevitySlider, ProjectionSlider, SeasonsCheckboxes, ApplicationSpotsSprayer, OwnershipPicker } from '../../../components/PerfumeCharacteristics';
 import MarkdownEditor from '../../../components/MarkdownEditor';
 import Markdown from '../../../components/Markdown';
+import HiddenUsername from '../../../components/HiddenUsername';
 import { hasTimeOfDay } from '../../../lib/perfumes';
 
 const PERFUME_TYPES = ['EDP', 'EDT', 'Parfum'];
@@ -253,6 +254,7 @@ export default function AddPerfumeReview() {
 
           <div className="collection-form-group">
             <label className="collection-form-label" htmlFor="password">Password</label>
+            <HiddenUsername />
             <input
               type="password"
               id="password"
