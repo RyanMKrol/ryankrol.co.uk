@@ -497,6 +497,18 @@ const expandableTextFlows = [
     },
   },
   {
+    name: 'reviews-tv-edit-pick',
+    path: '/reviews/tv/edit/id-fleabag',
+    waitFor: ['.collection-form-card .collection-pill-group'],
+    flow: 'On the edit form for a show with two reviews, click "Up to season 1".',
+    description: 'TV edit form switched to the earlier review: the season 1 pill is active, the rating is 4 and the season field is read-only.',
+    covers: ['src/pages/reviews/tv/edit/[id].js', 'src/components/ReviewPicker.js', 'src/components/SeasonInput.js', 'src/styles/globals.css'],
+    actions: async (page) => {
+      await page.click('.collection-form-card .collection-pill:has-text("season 1")');
+      await page.waitForURL('**/id-fleabag-earlier');
+    },
+  },
+  {
     name: 'reviews-tv-add-again',
     path: '/reviews/tv/add',
     waitFor: ['.collection-form-card'],

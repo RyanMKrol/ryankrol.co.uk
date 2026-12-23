@@ -256,6 +256,12 @@
   width: 7rem;
 }
 
+.season-input-hint {
+  margin-top: 0.4rem;
+  font-size: 0.85rem;
+  color: var(--color-ink-mute);
+}
+
 .poster-banner-meta {
   display: flex;
   align-items: center;

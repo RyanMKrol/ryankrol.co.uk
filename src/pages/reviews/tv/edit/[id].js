@@ -1,9 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
+import SeasonInput from '../../../../components/SeasonInput';
+import ReviewPicker from '../../../../components/ReviewPicker';
 import StarRating from '../../../../components/StarRating';
 import MetadataBackfillModal from '../../../../components/MetadataBackfillModal';
 import MarkdownEditor from '../../../../components/MarkdownEditor';
 import Markdown from '../../../../components/Markdown';
+import { reviewsOfSameTitle } from '../../../../lib/reviewGroups';
 import { tmdbPosterUrl } from '../../../../lib/tmdb';
 
 export default function EditTVReview() {
@@ -18,6 +21,7 @@ export default function EditTVReview() {
     password: ''
   });
   const [originalData, setOriginalData] = useState(null);
+  const [titleReviews, setTitleReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -25,13 +29,15 @@ export default function EditTVReview() {
   const [messageType, setMessageType] = useState('');
 
   useEffect(() => {
-    if (!id) return;
+    if (!id) return undefined;
+    let cancelled = false;
     
     async function fetchTVReview() {
       try {
         const response = await fetch('/api/reviews/tv');
         if (!response.ok) throw new Error('Failed to fetch TV shows');
         const tvShows = await response.json();
+        if (cancelled) return;
         
         // Decode the ID
         const decodedId = decodeURIComponent(id);
@@ -44,18 +50,20 @@ export default function EditTVReview() {
         }
         
         setOriginalData(tvShow);
-        setFormData({
+        setTitleReviews(reviewsOfSameTitle(tvShows, tvShow));
+        setMessage('');
+        setFormData((current) => ({
           title: tvShow.title,
           rating: tvShow.rating || 0,
           gist: tvShow.review_text || '',
           watchedUpTo: tvShow.watchedUpTo ?? '',
-          password: '',
+          password: current.password, // kept when switching between reviews
           tmdbId: tvShow.tmdbId,
           mediaType: tvShow.mediaType,
           posterPath: tvShow.posterPath,
           tmdbOverview: tvShow.tmdbOverview,
           tmdbDate: tvShow.tmdbDate
-        });
+        }));
       } catch (err) {
         setMessage('Error loading TV show review');
         setMessageType('error');
@@ -65,7 +73,16 @@ export default function EditTVReview() {
     }
 
     fetchTVReview();
+    return () => { cancelled = true; };
   }, [id]);
+
+  const handlePickReview = (reviewId) => {
+    if (reviewId === originalData.id) return;
+    const hasChanges = formData.gist !== (originalData.review_text || '')
+      || formData.rating !== (originalData.rating || 0);
+    if (hasChanges && !confirm('Switch review? Your unsaved changes will be lost.')) return;
+    router.replace(`/reviews/tv/edit/${encodeURIComponent(reviewId)}`);
+  };
 
   const handleInputChange = (e) => {
     setFormData({
@@ -211,6 +228,8 @@ export default function EditTVReview() {
         )}
 
         <form onSubmit={handleSubmit}>
+          <ReviewPicker reviews={titleReviews} currentId={originalData?.id} onPick={handlePickReview} />
+
           <div className="collection-form-group">
             <label className="collection-form-label" htmlFor="title">Title</label>
             <input
@@ -268,20 +287,12 @@ export default function EditTVReview() {
             )}
           </div>
 
-          <div className="collection-form-group">
-            <label className="collection-form-label" htmlFor="watchedUpTo">Watched up to season (optional)</label>
-            <input
-              type="number"
-              id="watchedUpTo"
-              name="watchedUpTo"
-              min="1"
-              max="100"
-              step="1"
-              value={formData.watchedUpTo}
-              onChange={handleInputChange}
-              className="collection-form-input season-input"
-            />
-          </div>
+          <SeasonInput
+            value={formData.watchedUpTo}
+            onChange={handleInputChange}
+            disabled={Boolean(originalData?.watchedUpTo)}
+            hint={originalData?.watchedUpTo ? null : 'Not set yet. Once saved, it stays fixed for this review.'}
+          />
 
           <div className="collection-form-group">
             <label className="collection-form-label">Rating</label>

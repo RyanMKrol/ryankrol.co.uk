@@ -1,4 +1,4 @@
-import { groupReviews, isSameTitle, parseWatchedUpTo, suggestNextSeason } from './reviewGroups';
+import { groupReviews, isSameTitle, parseWatchedUpTo, reviewsOfSameTitle, suggestNextSeason } from './reviewGroups';
 
 const review = (over) => ({ id: 'x', tmdbId: 1, title: 'The Gentlemen', rating: 4, date: '25-04-2024', ...over });
 
@@ -62,6 +62,14 @@ describe('groupReviews', () => {
     const [group] = groupReviews([review({ id: 'a', watchedUpTo: 1 }), review({ id: 'b', watchedUpTo: 2 })]);
     expect(group.id).toBe('b');
   });
+});
+
+it('reviewsOfSameTitle lists every review of the title, newest first', () => {
+  const old = review({ id: 'old' });
+  const recent = review({ id: 'recent', date: '23-12-2026' });
+  const other = review({ id: 'other', title: 'Something else' });
+  expect(reviewsOfSameTitle([old, other, recent], old).map((r) => r.id)).toEqual(['recent', 'old']);
+  expect(reviewsOfSameTitle([old], review({ id: 'solo', tmdbId: null }))).toEqual([]);
 });
 
 it('isSameTitle needs a TMDB match', () => {

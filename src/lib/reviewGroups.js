@@ -56,6 +56,13 @@ export function groupReviews(reviews) {
   });
 }
 
+/** Every review of the same show or film as `review`, itself included, newest first. */
+export function reviewsOfSameTitle(reviews, review) {
+  return reviews
+    .filter((other) => other.id === review.id || isSameTitle(other, review))
+    .sort(newestFirst);
+}
+
 /** The season to suggest for the next review of a show, or null if no earlier one has a season. */
 export function suggestNextSeason(priorReviews) {
   const seasons = priorReviews.map((review) => review.watchedUpTo).filter(Boolean);
