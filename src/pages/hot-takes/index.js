@@ -68,9 +68,13 @@ export default function HotTakesPage() {
                   '--tile-span': take.span,
                   '--tile-bg': take.color.background,
                   '--tile-ink': take.color.ink,
+                  '--type-size': `${take.type.size}cqi`,
+                  '--type-leading': take.type.lineHeight,
+                  '--phone-type-size': `${take.phone.size}cqi`,
+                  '--phone-type-leading': take.phone.lineHeight,
                 }}
               >
-                <div className={`hot-takes-text hot-takes-text-${take.size}`}>
+                <div className="hot-takes-text">
                   <Markdown inline>{take.text}</Markdown>
                 </div>
                 <span className="hot-takes-date">{formatReviewDate(take.date)}</span>
@@ -102,7 +106,6 @@ export default function HotTakesPage() {
           flex-direction: column;
           justify-content: space-between;
           gap: 1.5rem;
-          min-height: 290px;
           padding: 1.625rem;
           border-radius: var(--radius-card);
           background: var(--tile-bg);
@@ -112,21 +115,18 @@ export default function HotTakesPage() {
           font-family: var(--font-display);
           font-weight: 800;
           letter-spacing: -0.03em;
-          line-height: 1;
+          /* cqi is a share of the tile's text width. The rem floor keeps long takes readable on small laptops. */
+          font-size: max(1.0625rem, var(--type-size));
+          line-height: var(--type-leading);
           text-wrap: balance;
           white-space: pre-line;
           overflow-wrap: break-word;
         }
         .hot-takes-text :global(a) {
           color: inherit;
+          font-family: inherit;
           text-decoration: underline;
         }
-        /* cqi is relative to the tile, so the same take is set larger on a wider tile. */
-        .hot-takes-text-xl { font-size: clamp(1.625rem, 15cqi, 6.5rem); }
-        .hot-takes-text-l { font-size: clamp(1.375rem, 11.5cqi, 4.625rem); }
-        .hot-takes-text-m { font-size: clamp(1.375rem, 9.4cqi, 3.875rem); }
-        .hot-takes-text-s { font-size: clamp(1.25rem, 6cqi, 2.5rem); line-height: 1.1; letter-spacing: -0.02em; }
-        .hot-takes-text-xs { font-size: clamp(1.0625rem, 4cqi, 1.625rem); line-height: 1.25; letter-spacing: -0.01em; }
         .hot-takes-date {
           font-family: var(--font-mono);
           font-size: 0.8125rem;
@@ -137,16 +137,22 @@ export default function HotTakesPage() {
           border: 1px solid var(--color-border-strong);
           border-radius: 0;
         }
+        /* Too narrow to share a row: one tile per row, each as tall as its take. */
+        @media (max-width: 900px) {
+          .hot-takes-item {
+            grid-column: 1 / -1;
+          }
+          .hot-takes-text {
+            font-size: clamp(1.0625rem, var(--phone-type-size), 9rem);
+            line-height: var(--phone-type-leading);
+          }
+        }
         @media (max-width: 768px) {
           .hot-takes-intro {
             margin-bottom: 1.75rem;
           }
           .hot-takes-wall {
             gap: 10px;
-          }
-          .hot-takes-item {
-            grid-column: 1 / -1;
-            min-height: 200px;
           }
         }
       `}</style>
