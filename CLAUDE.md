@@ -134,7 +134,7 @@ src/lib (the data layer)
 | `src/pages/vinyl/edit.js`, `src/pages/vinyl/edit/[id].js` | Vinyl edit flow (list of records, then a per-record form): title, artist and an optional cover image URL, saved via `POST /api/vinyl/update`. No delete path |
 | `src/pages/tools/index.js` | Card grid linking to each tool, driven by the `TOOLS` list in `src/lib/tools.js`. To add a tool: build `src/pages/tools/<slug>.js`, then add its entry to `TOOLS` |
 | `src/pages/tools/repeat-timer.js` | Repeat timer page (renders `RepeatTimer`). Settings (length, sound, volume) are kept in `localStorage('repeat-timer')`, so per browser |
-| `src/pages/hot-takes/{index,add}.js` | Full newest-first bulleted list of hot takes (no cover art/rating) + gated add form |
+| `src/pages/hot-takes/{index,add}.js` | Poster wall of every hot take, newest first: coloured tiles in full rows, with shorter takes set in bigger type (layout, sizes and colours come from `layoutWall` in `src/lib/hotTakes.js`) + gated add form |
 | `src/pages/reviews/<type>/index.js` | Public list view for a review type (sort by date/title/score) |
 | `src/pages/reviews/<type>/add.js` | Gated add form → POST add API |
 | `src/pages/reviews/<type>/edit.js` | List of reviews with edit links |
@@ -169,6 +169,7 @@ src/lib (the data layer)
 | `src/lib/workoutBackfill.js` | Background fetch of missing workouts from Hevy → DynamoDB (on cache miss) |
 | `src/lib/pagination.js` | Pure pagination math (page slicing/bounds) shared by `Pagination` and the paginated pages |
 | `src/lib/scrollFade.js` | Pure function — decides whether the header nav pill row's right-edge fade mask should show (overflow + not scrolled to end), used by `Header.js` |
+| `src/lib/hotTakes.js` | Hot take validation and date sorting, plus the `/hot-takes` poster wall layout: `wallSpans` (rows always add up to 12 columns), `wallTextSize`, `layoutWall`. Colours count from the oldest take, so adding one leaves the others as they were |
 | `src/lib/tools.js` | `TOOLS` (slug, name, description of every tool on `/tools`) + `toolHref(tool)` |
 | `src/lib/repeatTimer.js` | Pure repeat timer logic: limits, `parseSettings`, clock/duration wording, volume curve, and the `SOUNDS` note definitions |
 | `src/lib/repeatTimerEngine.js` | `createRepeatTimer({ onChange, now })`: the countdown, Web Audio sounds and screen wake lock, independent of React. Chimes are queued up to 4 minutes ahead on the audio clock so they stay on time in a background tab; anything that changes the timing must clear and refill that queue. `dispose()` silences it when the page is left |

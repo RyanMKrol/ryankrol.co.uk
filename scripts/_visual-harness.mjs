@@ -188,6 +188,8 @@ const hotTakes = [
   { id: 'ht3', text: 'Monospace everywhere is a lifestyle.', date: '20-06-2026' },
   { id: 'ht4', text: 'Tabs vs spaces is settled; stop relitigating it.', date: '02-06-2026' },
   { id: 'ht5', text: 'Every good side project dies at the auth screen.', date: '18-05-2026' },
+  { id: 'ht6', text: 'Water is wet.', date: '10-05-2026' },
+  { id: 'ht7', text: 'Release notes should be **written by the person who broke the thing**, in the first person, with no passive voice anywhere. If you cannot say what changed in two sentences then you probably shipped two changes, and one of them is the one that will wake somebody up on Sunday.', date: '02-05-2026' },
 ];
 // GitHub repos — distinct topics (no substring overlap), varied stars/commits/lastPush for sort, some archived.
 const mkRepo = (name, description, topics, stars, commitCount, lastPush, archived = false) => ({
@@ -297,7 +299,7 @@ export const PAGES = [
   { name: 'vinyl', path: '/vinyl', waitFor: ['.vinyl-letter-header'], description: 'Vinyl collection grouped by artist (covers view).', covers: ['src/pages/vinyl/index.js', 'src/components/PillGroup.js', 'src/components/CoverTile.js'] },
   { name: 'vinyl-edit', path: '/vinyl/edit', waitFor: ['.review-edit-card'], description: 'Vinyl edit list — every record linking to its per-record edit page (T381).', covers: ['src/pages/vinyl/edit.js', 'src/styles/globals.css'] },
   { name: 'vinyl-edit-detail', path: '/vinyl/edit/vn-in-rainbows', waitFor: ['.collection-form-card'], description: 'Vinyl edit detail page — title/artist fields, cover image URL with preview, password field (T381).', covers: ['src/pages/vinyl/edit/[id].js', 'src/components/CoverImageField.js', 'src/styles/globals.css'] },
-  { name: 'hot-takes', path: '/hot-takes', waitFor: ['.hot-takes-item'], description: 'Newest-first bulleted hot-takes list.', covers: ['src/pages/hot-takes/index.js'] },
+  { name: 'hot-takes', path: '/hot-takes', waitFor: ['.hot-takes-item'], description: 'Hot takes poster wall: newest first, coloured tiles in full rows, short takes in bigger type, one long Markdown take.', covers: ['src/pages/hot-takes/index.js', 'src/lib/hotTakes.js'] },
   { name: 'hot-takes-add', path: '/hot-takes/add', waitFor: ['.collection-form-card'], description: 'Hot takes add form — MarkdownEditor with B/I/List/Link toolbar (T355).', covers: ['src/pages/hot-takes/add.js', 'src/components/MarkdownEditor.js', 'src/styles/globals.css'] },
   { name: 'hot-takes-edit', path: '/hot-takes/edit', waitFor: ['.review-edit-card'], description: 'Hot takes edit list — newest-first, each item linking to its detail edit page (T359).', covers: ['src/pages/hot-takes/edit.js', 'src/styles/globals.css'] },
   { name: 'hot-takes-edit-detail', path: '/hot-takes/edit/ht1', waitFor: ['.collection-form-card'], description: 'Hot take edit+delete detail page — MarkdownEditor pre-filled with the take, password field, update/delete actions (T359).', covers: ['src/pages/hot-takes/edit/[id].js', 'src/components/MarkdownEditor.js', 'src/styles/globals.css'] },
